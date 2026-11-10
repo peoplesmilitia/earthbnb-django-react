@@ -756,6 +756,15 @@ These challenges will need you to implement the design and functionality on your
 
 ## Rubric
 
+### Standups
+
+There are 4 standup classes during the semester. Your instructor will tell you when they are scheduled.
+
+Standups are graded individually. Any deductions apply only to your own project grade, not to your teammates' grades.
+
+- **Missing a standup:** -5% off your project grade for each standup you miss.
+- **No meaningful progress:** -2.5% off your project grade for each standup where you can't show meaningful progress since the last one. Your instructor decides what counts as meaningful progress.
+
 ### 45 points - Feature Implementation and Functionality
 
 Points are prorated based on the number of members in the group.
