@@ -38,4 +38,3 @@ Group your prompts by feature or functionality, and provide the specific prompts
 - "What commands do i run to create and apply the migrations for the new user model?"
 - "I got ValueError: Related model 'core.user' cannot be resolved when running migrate, how do i fix that and redo my migrations?"
 - "Write a CustomUserAdmin class in core/admin.py so the role field shows up in the django admin panel."
-- "I forgot to save my installed packages to requirements.txt earlier, what command updates it?"
