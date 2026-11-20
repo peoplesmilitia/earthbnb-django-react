@@ -38,6 +38,8 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     # custom apps
+    "core",
+    "booking_app",
 ]
 
 MIDDLEWARE = [
