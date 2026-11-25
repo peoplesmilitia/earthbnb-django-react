@@ -22,16 +22,22 @@ Group your prompts by feature or functionality, and provide the specific prompts
 
 ### 1.1 Project Initialization
 
-- "I just cloned a django starter repo on windows, how do i create a virtual environment, install the requirements, and get the database set up?"
-- "Where in settings.py do i need to add my local apps (core and booking_app) so django recognizes them?"
+- "just cloned the django starter repo on windows, how do i set up the venv, install requirements, and run migrations?"
+- "where in settings.py do i add core and booking_app?"
 
 ### 1.2 Install and Configure Dependencies
 
-- "I installed drf, simplejwt, cors-headers, and django-filter for my backend. Can you show me how to wire them into settings.py with JWT auth and CORS enabled for local development?"
-- "How do i set the JWT token lifetimes in settings.py if i want access tokens to expire in an hour and refresh tokens in a day?"
+- "how do i configure drf, simplejwt, cors-headers, and django-filter in settings.py for local dev?"
+- "where in settings.py do i change the jwt access token to 1 hour and refresh token to 1 day?"
 
 ### 1.3 Create and Configure the Custom User Model
 
-- "How do i make a custom user model in django using AbstractUser so each user can have a role like guest, host, or admin?"
-- "I switched AUTH_USER_MODEL to my new model and now manage.py migrate is throwing a ValueError saying 'core.user' cannot be resolved. How do i fix this?"
-- "My custom user model works now, how do i register it in admin.py so i can actually see and edit the role field in the admin dashboard?"
+- "how do i set up a custom user model with AbstractUser that has guest, host, and admin roles?"
+- "switched AUTH_USER_MODEL to my custom user and now migrate gives a ValueError saying core.user cant be resolved, how do i fix it?"
+- "how do i register my custom user model in admin.py so the role field shows up in the admin panel?"
+
+### 1.4 Create Authentication Endpoints
+
+- "how do i make a UserSerializer that returns id, username, email, and role but hides the password when creating a user?"
+- "whats the cleanest way to write the register view and the me view in core/views.py using drf?"
+- "how do i hook up the register, login, refresh, and me routes in core/urls.py and link them to v1/auth/ in the main urls.py?"
