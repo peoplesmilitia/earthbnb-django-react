@@ -9,7 +9,7 @@ from .serializers import UserSerializer
 User = get_user_model()
 
 
-class RegisterView(generics.CreateAPIView):
+class UserRegistrationView(generics.CreateAPIView):
     queryset = User.objects.all()
     serializer_class = UserSerializer
     permission_classes = [permissions.AllowAny]
