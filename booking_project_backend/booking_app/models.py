@@ -12,7 +12,7 @@ class Booking(models.Model):
 		CANCELLED = "cancelled", "Cancelled"
 		COMPLETED = "completed", "Completed"
 
-	property = models.ForeignKey(
+	property = Property.models.ForeignKey(
 		on_delete=models.CASCADE,
 		related_name="bookings",
 	)
@@ -46,12 +46,6 @@ class Booking(models.Model):
 		return max((self.check_out_date - self.check_in_date).days, 0)
 
 	@builtins.property
-	def num_nights(self) -> int:
-		if not (self.check_in_date and self.check_out_date):
-			return 0
-		return max
-
-	@builtins.property
 	def nightly_rate(self) -> Decimal:
 		return self.property.price_per_night
 
@@ -59,5 +53,6 @@ class Booking(models.Model):
 	def subtotal(self) -> Decimal:
 		return self.nightly_rate * self.num_nights
 
+	@builtins.property
 	def total_price(self) -> Decimal:
 		return self.subtotal
