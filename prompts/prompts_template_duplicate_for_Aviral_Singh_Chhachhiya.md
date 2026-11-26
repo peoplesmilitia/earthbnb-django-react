@@ -41,3 +41,4 @@ Group your prompts by feature or functionality, and provide the specific prompts
 - "how do i make a UserSerializer that returns id, username, email, and role but hides the password when creating a user?"
 - "whats the cleanest way to write the register view and the me view in core/views.py using drf?"
 - "how do i hook up the register, login, refresh, and me routes in core/urls.py and link them to v1/auth/ in the main urls.py?"
+- "how do i validate role and email in UserSerializer so users cant register as admin or use duplicate emails?"
