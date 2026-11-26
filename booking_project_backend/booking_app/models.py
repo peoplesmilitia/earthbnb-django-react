@@ -12,7 +12,8 @@ class Booking(models.Model):
 		CANCELLED = "cancelled", "Cancelled"
 		COMPLETED = "completed", "Completed"
 
-	property = Property.models.ForeignKey(
+	property = models.ForeignKey(	
+	  Property,
 		on_delete=models.CASCADE,
 		related_name="bookings",
 	)
@@ -41,8 +42,7 @@ class Booking(models.Model):
 
 	@builtins.property
 	def num_nights(self) -> int:
-		if not (self.check_in_date and self_check_out_date):
-			return -
+		if not (self.check_in_date and self.check_out_date):
 		return max((self.check_out_date - self.check_in_date).days, 0)
 
 	@builtins.property
