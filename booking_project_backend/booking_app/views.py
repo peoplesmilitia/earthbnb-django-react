@@ -2,6 +2,7 @@
 from datetime import timedelta
 
 from django.apps import apps
+from django.db.models import Q
 from django.utils import timezone
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import viewsets
@@ -31,6 +32,16 @@ class PropertyViewSet(viewsets.ModelViewSet):
     filterset_class = PropertyFilter
     search_fields = ["name", "description", "city", "country"]
 
+    def get_queryset(self):
+        queryset = self.queryset
+        if self.action == "list" and "status" not in self.request.query_params:
+            queryset = queryset.filter(status=Property.STATUS_PUBLISHED)
+        if self.action == "retrieve":
+            queryset = queryset.filter(
+                Q(status=Property.STATUS_PUBLISHED) | Q(host=self.request.user)
+            )
+        return queryset
+
     def get_permissions(self):
         if self.action == "list":
             return [AllowAny()]
@@ -52,6 +63,7 @@ class PropertyViewSet(viewsets.ModelViewSet):
     def host_properties(self, request):
         properties = (
             Property.objects.filter(host=request.user)
+            .select_related("host")
             .prefetch_related("amenities")
             .order_by("-created_at")
         )

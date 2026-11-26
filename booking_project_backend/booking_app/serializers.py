@@ -1,4 +1,3 @@
-# Serializers here.
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
@@ -46,6 +45,10 @@ class ReadOnlyPropertySerializer(serializers.ModelSerializer):
 
 
 class CreateUpdatePropertySerializer(serializers.ModelSerializer):
+    amenities = serializers.PrimaryKeyRelatedField(
+        many=True, queryset=Amenity.objects.all(), required=False
+    )
+
     class Meta:
         model = Property
         fields = (
@@ -61,6 +64,7 @@ class CreateUpdatePropertySerializer(serializers.ModelSerializer):
             "max_guests",
             "price_per_night",
             "status",
+            "amenities",
         )
 
     def validate_price_per_night(self, value):
