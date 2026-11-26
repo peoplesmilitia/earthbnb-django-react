@@ -48,8 +48,6 @@ class PropertyFilter(django_filters.FilterSet):
         if not check_in or not check_out:
             return queryset
 
-        # A booking overlaps if it starts before our check-out
-        # AND ends after our check-in.
         Booking = apps.get_model("booking_app", "Booking")
         booked_property_ids = Booking.objects.filter(
             status__in=("pending", "confirmed"),
