@@ -5,28 +5,33 @@ from django.db import models
 
 
 class User(AbstractUser):
-    class Role(models.TextChoices):
-        GUEST = 'guest', 'Guest'
-        HOST = 'host', 'Host'
-        ADMIN = 'admin', 'Admin'
+    ROLE_GUEST = 'guest'
+    ROLE_HOST = 'host'
+    ROLE_ADMIN = 'admin'
+
+    ROLE_CHOICES = [
+        (ROLE_GUEST, 'Guest'),
+        (ROLE_HOST, 'Host'),
+        (ROLE_ADMIN, 'Admin'),
+    ]
 
     role = models.CharField(
         max_length=10,
-        choices=Role.choices,
-        default=Role.GUEST,
+        choices=ROLE_CHOICES,
+        default=ROLE_GUEST,
     )
 
     @property
     def is_guest(self):
-        return self.role == self.Role.GUEST
+        return self.role == self.ROLE_GUEST
 
     @property
     def is_host(self):
-        return self.role == self.Role.HOST
+        return self.role == self.ROLE_HOST
 
     @property
     def is_admin_role(self):
-        return self.role == self.Role.ADMIN or self.is_staff
+        return self.role == self.ROLE_ADMIN or self.is_staff
 
     def __str__(self):
         return f"{self.username} ({self.get_role_display()})"

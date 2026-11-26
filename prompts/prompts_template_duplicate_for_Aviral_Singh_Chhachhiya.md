@@ -20,21 +20,25 @@ Group your prompts by feature or functionality, and provide the specific prompts
 
 ### Part 1: Backend Setup, Configuration, and Authentication
 
-#### 1.1 Project Initialization
+### 1.1 Project Initialization
 
-- "How do i set up a venv, install everything from requirements.txt, and run the initial migrations?"
-- "I have two apps called core and booking_app in my django project. How do i register them in settings.py?"
+- "just cloned the django starter repo on windows, how do i set up the venv, install requirements, and run migrations?"
+- "where in settings.py do i add core and booking_app?"
 
-#### 1.2 Install and Configure Dependencies
+### 1.2 Install and Configure Dependencies
 
-- "I just installed djangorestframework, djangorestframework-simplejwt, django-cors-headers, and django-filter. How do i add them to settings.py?"
-- "How do i configure REST_FRAMEWORK in settings.py to use JWT authentication?"
-- "Can you write the SIMPLE_JWT config with a 60 minute access token and 1 day refresh token, and set up CORS so local frontend requests work?"
+- "how do i configure drf, simplejwt, cors-headers, and django-filter in settings.py for local dev?"
+- "where in settings.py do i change the jwt access token to 1 hour and refresh token to 1 day?"
 
-#### 1.3 Create and Configure the Custom User Model
+### 1.3 Create and Configure the Custom User Model
 
-- "Write a custom user model in core/models.py that extends AbstractUser and adds a role field for guest, host, and admin."
-- "What do i change in settings.py so django uses my custom user model?"
-- "What commands do i run to create and apply the migrations for the new user model?"
-- "I got ValueError: Related model 'core.user' cannot be resolved when running migrate, how do i fix that and redo my migrations?"
-- "Write a CustomUserAdmin class in core/admin.py so the role field shows up in the django admin panel."
+- "how do i set up a custom user model with AbstractUser that has guest, host, and admin roles?"
+- "switched AUTH_USER_MODEL to my custom user and now migrate gives a ValueError saying core.user cant be resolved, how do i fix it?"
+- "how do i register my custom user model in admin.py so the role field shows up in the admin panel?"
+
+### 1.4 Create Authentication Endpoints
+
+- "how do i make a UserSerializer that returns id, username, email, and role but hides the password when creating a user?"
+- "whats the cleanest way to write the register view and the me view in core/views.py using drf?"
+- "how do i hook up the register, login, refresh, and me routes in core/urls.py and link them to v1/auth/ in the main urls.py?"
+- "how do i validate role and email in UserSerializer so users cant register as admin or use duplicate emails?"
