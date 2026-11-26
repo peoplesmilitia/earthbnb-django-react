@@ -42,8 +42,10 @@ class Booking(models.Model):
 
 	@builtins.property
 	def num_nights(self) -> int:
-		if not (self.check_in_date and self.check_out_date):
-		return max((self.check_out_date - self.check_in_date).days, 0)
+    	if not (self.check_in_date and self.check_out_date):
+        	return 0
+    	return max((self.check_out_date - self.check_in_date).days, 0)
+
 
 	@builtins.property
 	def nightly_rate(self) -> Decimal:
