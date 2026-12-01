@@ -1,1 +1,37 @@
 # models here.
+
+from django.contrib.auth.models import AbstractUser
+from django.db import models
+
+
+class User(AbstractUser):
+    ROLE_GUEST = 'guest'
+    ROLE_HOST = 'host'
+    ROLE_ADMIN = 'admin'
+
+    ROLE_CHOICES = [
+        (ROLE_GUEST, 'Guest'),
+        (ROLE_HOST, 'Host'),
+        (ROLE_ADMIN, 'Admin'),
+    ]
+
+    role = models.CharField(
+        max_length=10,
+        choices=ROLE_CHOICES,
+        default=ROLE_GUEST,
+    )
+
+    @property
+    def is_guest(self):
+        return self.role == self.ROLE_GUEST
+
+    @property
+    def is_host(self):
+        return self.role == self.ROLE_HOST
+
+    @property
+    def is_admin_role(self):
+        return self.role == self.ROLE_ADMIN or self.is_staff
+
+    def __str__(self):
+        return f"{self.username} ({self.get_role_display()})"

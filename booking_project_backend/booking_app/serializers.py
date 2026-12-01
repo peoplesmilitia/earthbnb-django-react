@@ -1,13 +1,100 @@
 from datetime import date
 
+from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
-from .models import Booking
+from booking_app.models import Amenity, Booking, Property
+
+User = get_user_model()
+
+
+class AmenitySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Amenity
+        fields = ("id", "name", "description")
+
+
+class HostSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ("id", "username", "email")
+
+
+class ReadOnlyPropertySerializer(serializers.ModelSerializer):
+    amenities = AmenitySerializer(many=True, read_only=True)
+    host = HostSerializer(read_only=True)
+
+    class Meta:
+        model = Property
+        fields = (
+            "id",
+            "name",
+            "description",
+            "property_type",
+            "address",
+            "city",
+            "country",
+            "bedrooms",
+            "bathrooms",
+            "max_guests",
+            "price_per_night",
+            "status",
+            "host",
+            "amenities",
+            "created_at",
+            "updated_at",
+        )
+
+
+class CreateUpdatePropertySerializer(serializers.ModelSerializer):
+    amenities = serializers.PrimaryKeyRelatedField(
+        many=True, queryset=Amenity.objects.all(), required=False
+    )
+
+    class Meta:
+        model = Property
+        fields = (
+            "id",
+            "name",
+            "description",
+            "property_type",
+            "address",
+            "city",
+            "country",
+            "bedrooms",
+            "bathrooms",
+            "max_guests",
+            "price_per_night",
+            "status",
+            "amenities",
+        )
+
+    def validate_price_per_night(self, value):
+        if value <= 0:
+            raise serializers.ValidationError("Price per night must be greater than 0.")
+        return value
+
+    def validate_max_guests(self, value):
+        if value < 1:
+            raise serializers.ValidationError("Max guests must be at least 1.")
+        return value
+
+    def validate_bedrooms(self, value):
+        if value < 0:
+            raise serializers.ValidationError("Bedrooms cannot be negative.")
+        return value
+
+    def validate_bathrooms(self, value):
+        if value < 0:
+            raise serializers.ValidationError("Bathrooms cannot be negative.")
+        return value
 
 
 class BookingSerializer(serializers.ModelSerializer):
-    property_name = serializers.CharField(source="property.title", read_only=True)
+    property_name = serializers.CharField(source="property.name", read_only=True)
     guest_name = serializers.CharField(source="guest.username", read_only=True)
+    # total_price is a computed @property on the model, not a database column.
+    total_price = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
 
     class Meta:
         model = Booking
@@ -25,12 +112,19 @@ class BookingSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         )
-        read_only_fields = ("total_price", "status", "guest", "created_at", "updated_at")
+        read_only_fields = ("status", "guest", "created_at", "updated_at")
 
     def validate(self, attrs):
-        property = attrs["property"]
-        check_in = attrs["check_in_date"]
-        check_out = attrs["check_out_date"]
+        # On a partial update, fall back to the values already on the booking.
+        def current(field):
+            if field in attrs:
+                return attrs[field]
+            return getattr(self.instance, field, None)
+
+        prop = current("property")
+        check_in = current("check_in_date")
+        check_out = current("check_out_date")
+        num_guests = current("num_guests")
         user = self.context["request"].user
 
         if check_in >= check_out:
@@ -38,27 +132,27 @@ class BookingSerializer(serializers.ModelSerializer):
         if check_in < date.today():
             raise serializers.ValidationError("Check-in cannot be in the past.")
 
-        if attrs["num_guests"] > property.max_guests:
+        if num_guests > prop.max_guests:
             raise serializers.ValidationError("Too many guests for this property.")
 
-        if property.status != "active":
+        if prop.status != Property.STATUS_PUBLISHED:
             raise serializers.ValidationError("This property is not available.")
-        if property.host == user:
+        if prop.host_id == user.pk:
             raise serializers.ValidationError("You cannot book your own property.")
 
         overlapping = Booking.objects.filter(
-            property=property,
-            status__in=(Booking.STATUS_PENDING, Booking.STATUS_CONFIRMED),
+            property=prop,
+            status__in=(Booking.Status.PENDING, Booking.Status.CONFIRMED),
             check_in_date__lt=check_out,
             check_out_date__gt=check_in,
         )
+        if self.instance is not None:
+            overlapping = overlapping.exclude(pk=self.instance.pk)
         if overlapping.exists():
             raise serializers.ValidationError("These dates are already booked.")
 
         return attrs
 
     def create(self, validated_data):
-        nights = (validated_data["check_out_date"] - validated_data["check_in_date"]).days
-        validated_data["total_price"] = nights * validated_data["property"].price_per_night
         validated_data["guest"] = self.context["request"].user
-        return Booking.objects.create(**validated_data)
+        return super().create(validated_data)

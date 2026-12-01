@@ -1,54 +1,150 @@
+import builtins
+from decimal import Decimal
+
 from django.conf import settings
-from django.db import models 
+from django.db import models
+
+
+class Amenity(models.Model):
+    name = models.CharField(max_length=100)
+    description = models.TextField(blank=True)
+
+    class Meta:
+        verbose_name_plural = "amenities"
+
+    def __str__(self):
+        return self.name
+
+
+class Property(models.Model):
+    TYPE_APARTMENT = "apartment"
+    TYPE_HOUSE = "house"
+    TYPE_CONDO = "condo"
+    TYPE_CABIN = "cabin"
+    TYPE_VILLA = "villa"
+    TYPE_CHOICES = [
+        (TYPE_APARTMENT, "Apartment"),
+        (TYPE_HOUSE, "House"),
+        (TYPE_CONDO, "Condo"),
+        (TYPE_CABIN, "Cabin"),
+        (TYPE_VILLA, "Villa"),
+    ]
+
+    STATUS_PUBLISHED = "published"
+    STATUS_DRAFT = "draft"
+    STATUS_PAUSED = "paused"
+    STATUS_ARCHIVED = "archived"
+    STATUS_CHOICES = [
+        (STATUS_PUBLISHED, "Published"),
+        (STATUS_DRAFT, "Draft"),
+        (STATUS_PAUSED, "Paused"),
+        (STATUS_ARCHIVED, "Archived"),
+    ]
+
+    name = models.CharField(max_length=255)
+    description = models.TextField()
+    property_type = models.CharField(max_length=20, choices=TYPE_CHOICES, default=TYPE_HOUSE)
+    address = models.CharField(max_length=255)
+    city = models.CharField(max_length=100)
+    country = models.CharField(max_length=100)
+    bedrooms = models.IntegerField()
+    bathrooms = models.IntegerField()
+    max_guests = models.IntegerField()
+    price_per_night = models.DecimalField(max_digits=8, decimal_places=2)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_DRAFT)
+    host = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="properties",
+    )
+    amenities = models.ManyToManyField(
+        Amenity,
+        through="PropertyAmenity",
+        related_name="properties",
+        blank=True,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name_plural = "properties"
+
+    def __str__(self):
+        return f"{self.name} ({self.city}, {self.country})"
+
+
+class PropertyAmenity(models.Model):
+    property = models.ForeignKey(
+        Property,
+        on_delete=models.CASCADE,
+        related_name="property_amenities",
+    )
+    amenity = models.ForeignKey(
+        Amenity,
+        on_delete=models.CASCADE,
+        related_name="property_amenities",
+    )
+
+    class Meta:
+        verbose_name_plural = "property amenities"
+
+    def __str__(self):
+        return f"{self.property} — {self.amenity}"
+
 
 class Booking(models.Model):
-	STATUS_PENDING = "pending"
-	STATUS_CONFIRMED = "confirmed"
-	STATUS_CANCELLED = "cancelled"
-	STATUS_COMPLETED = "completed"
-	STATUS_CHOICES = [
-		(STATUS_PENDING, "Pending"),
-		(STATUS_CONFIRMED, "Confirmed"),
-		(STATUS_CANCELLED, "Cancelled"),
-		(STATUS_COMPLETED, "Completed"),
-	]
-	
-	property = models.ForeignKey(
-		Property,
-		on_delete=models.CASCADE,
-		related_name="bookings",
-		guest = models.ForeignKey(
-			settings.AUTH_USER_MODEL,
-			on_delete=models.CASCADE,
-			related_name="bookings",
-		)
-		check_in_date = models.DateField()
-		check_out_date = models.DateField()
-		num_guests = models.PositiveIntegerField()
-		status = models.CharField(
-			max_length=20,
-			choices=STATUS_CHOICES,
-			default=STATUS_PENDING
-		)
-		created_at = models.DateTimeField(auto_now_add=True)
-		updated_at = models.DateTimeField(auto_now=True)
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        CONFIRMED = "confirmed", "Confirmed"
+        CANCELLED = "cancelled", "Cancelled"
+        COMPLETED = "completed", "Completed"
 
-		@property
-		def num_nights(self):
-			return(self.check_out_date - self.check_in_date).days
+    property = models.ForeignKey(
+        Property,
+        on_delete=models.CASCADE,
+        related_name="bookings",
+    )
+    guest = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="bookings",
+    )
+    check_in_date = models.DateField()
+    check_out_date = models.DateField()
+    num_guests = models.PositiveIntegerField()
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.PENDING,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
-		@property
-		def nightly_rate(self):
-			return self.property.price_per_night
+    class Meta:
+        ordering = ["-check_in_date"]
 
-		@property
-		def subtotal(self):
-			return self.nightly_rate * self.num_nights
+    def __str__(self):
+        return (
+            f"Booking #{self.pk} - {self.property} "
+            f"({self.check_in_date} -> {self.check_out_date})"
+        )
 
-		@property
-		def total_price(self):
-			return self.subtotal
+    # The field above shadows the name `property` inside this class body,
+    # so the real decorator is reached through the builtins module.
+    @builtins.property
+    def num_nights(self) -> int:
+        if not (self.check_in_date and self.check_out_date):
+            return 0
+        return max((self.check_out_date - self.check_in_date).days, 0)
 
-		def __str__(self):
-			return f"Booking #{self.pk} - {self.guest}"
-	)
+    @builtins.property
+    def nightly_rate(self) -> Decimal:
+        return self.property.price_per_night
+
+    @builtins.property
+    def subtotal(self) -> Decimal:
+        return self.nightly_rate * self.num_nights
+
+    @builtins.property
+    def total_price(self) -> Decimal:
+        return self.subtotal
