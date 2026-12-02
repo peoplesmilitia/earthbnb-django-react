@@ -2,12 +2,6 @@
 
 ## Tools Used
 
-- List the AI tools you used here, for example:
-  - ChatGPT
-  - GitHub Copilot
-  - Claude Code
-  - etc.
-
 - Gemini
 
 ## Prompts Used
@@ -42,3 +36,10 @@ Group your prompts by feature or functionality, and provide the specific prompts
 - "whats the cleanest way to write the register view and the me view in core/views.py using drf?"
 - "how do i hook up the register, login, refresh, and me routes in core/urls.py and link them to v1/auth/ in the main urls.py?"
 - "how do i validate role and email in UserSerializer so users cant register as admin or use duplicate emails?"
+
+### Part 4: Testing
+
+### 4.4 Create Tests for Authentication
+
+- "where should test_auth.py go in the project structure so manage.py test discovers it automatically?"
+- "how do i write drf APITestCase tests for user registration, duplicate username/email validation, jwt login, token refresh, and the /me/ endpoint?"
