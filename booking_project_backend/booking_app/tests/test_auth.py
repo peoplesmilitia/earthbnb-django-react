@@ -54,3 +54,38 @@ class AuthenticationTests(APITestCase):
         response = self.client.post(self.register_url, payload, format='json')
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_login_valid_credentials_returns_tokens(self):
+        response = self.client.post(
+            self.login_url,
+            {'username': 'existinguser', 'password': 'StrongPassword123!'},
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn('access', response.data)
+        self.assertIn('refresh', response.data)
+
+    def test_login_invalid_credentials_fails(self):
+        response = self.client.post(
+            self.login_url,
+            {'username': 'existinguser', 'password': 'WrongPassword!'},
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_token_refresh_returns_new_access_token(self):
+        login = self.client.post(
+            self.login_url,
+            {'username': 'existinguser', 'password': 'StrongPassword123!'},
+            format='json',
+        )
+        response = self.client.post(
+            self.refresh_url,
+            {'refresh': login.data['refresh']},
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn('access', response.data)
