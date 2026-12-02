@@ -142,7 +142,7 @@ class BookingSerializer(serializers.ModelSerializer):
 
         overlapping = Booking.objects.filter(
             property=prop,
-            status__in=(Booking.Status.PENDING, Booking.Status.CONFIRMED),
+            status__in=(Booking.STATUS_PENDING, Booking.STATUS_CONFIRMED),
             check_in_date__lt=check_out,
             check_out_date__gt=check_in,
         )
