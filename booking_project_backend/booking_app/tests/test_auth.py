@@ -89,3 +89,21 @@ class AuthenticationTests(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertIn('access', response.data)
+
+    def test_me_endpoint_with_valid_token(self):
+        login = self.client.post(
+            self.login_url,
+            {'username': 'existinguser', 'password': 'StrongPassword123!'},
+            format='json',
+        )
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {login.data['access']}")
+        response = self.client.get(self.me_url)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['username'], 'existinguser')
+        self.assertEqual(response.data['email'], 'existing@example.com')
+
+    def test_me_endpoint_without_authentication_fails(self):
+        response = self.client.get(self.me_url)
+
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
