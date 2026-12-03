@@ -43,3 +43,27 @@ Group your prompts by feature or functionality, and provide the specific prompts
 
 - "where should test_auth.py go in the project structure so manage.py test discovers it automatically?"
 - "how do i write drf APITestCase tests for user registration, duplicate username/email validation, jwt login, token refresh, and the /me/ endpoint?"
+
+### Part 5: Frontend Setup, API Client, and Authentication
+
+### 5.1 Initialize React Project and Install Dependencies
+
+- "how do i initialize the react vite project, install react-router-dom, tanstack query, and daisyui, and set up the folder structure?"
+- "where and how can i set up the backend api url, do i create new files if so where?"
+
+### 5.2 Create API Client Layer
+
+- "how do i set up apiClient in src/api/client.js to attach the jwt token and automatically refresh it when a request returns 401?"
+- "how do i stop apiClient from sending multiple refresh requests at the same time if a few api calls fail with 401 together?"
+- "how do i write the registerUser, loginUser, refreshToken, and fetchMe functions in src/api/auth.js using apiClient?"
+
+### 5.3 Create Context Providers
+
+- "how do i create AuthContext to save the user info and jwt tokens in localStorage and keep them loaded when the page refreshes?"
+- "how do i hook AuthContext's refresh and logout functions into apiClient so expired tokens log the user out automatically?"
+- "how do i make a toast notification context in react that auto-hides the alert after 3.5 seconds using daisyui?"
+
+### 5.4 Create Custom Hooks
+
+- "how do i make a useAuth hook so components can easily get the logged in user, login, and logout functions?"
+- "how do i write the useNotification hook to trigger the toast notifications from any component?"
