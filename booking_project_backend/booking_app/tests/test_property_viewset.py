@@ -1,4 +1,3 @@
-# Your code here.
 from datetime import date
 
 from django.contrib.auth import get_user_model
@@ -7,8 +6,6 @@ from rest_framework.test import APITestCase
 from booking_app.models import Amenity, Booking, Property, PropertyAmenity
 
 User = get_user_model()
-
-
 
 
 def make_property(host, **overrides):
@@ -156,9 +153,16 @@ class PropertyViewSetTestCase(APITestCase):
         self.assertEqual(self.get_ids(response), [self.villa.id])
 
     def test_filter_by_status(self):
+        self.client.force_authenticate(user=self.host)
         response = self.client.get('/api/v1/properties/', {'status': 'draft'})
 
         self.assertEqual(self.get_ids(response), [self.draft.id])
+
+    def test_filter_by_status_hides_other_hosts_drafts(self):
+        self.client.force_authenticate(user=self.other_host)
+        response = self.client.get('/api/v1/properties/', {'status': 'draft'})
+
+        self.assertEqual(self.get_ids(response), [])
 
     def test_filter_by_min_price(self):
         response = self.client.get('/api/v1/properties/', {'min_price': 200})
@@ -224,10 +228,15 @@ class PropertyViewSetTestCase(APITestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data['name'], 'Downtown Condo')
 
-    def test_retrieve_requires_authentication(self):
+    def test_retrieve_is_public(self):
         response = self.client.get(f'/api/v1/properties/{self.condo.id}/')
 
-        self.assertEqual(response.status_code, 401)
+        self.assertEqual(response.status_code, 200)
+
+    def test_logged_out_user_cannot_retrieve_draft(self):
+        response = self.client.get(f'/api/v1/properties/{self.draft.id}/')
+
+        self.assertEqual(response.status_code, 404)
 
     def test_guest_cannot_retrieve_someone_elses_draft(self):
         self.client.force_authenticate(user=self.guest)
@@ -382,6 +391,7 @@ class PropertyViewSetTestCase(APITestCase):
         self.assertEqual(str(self.wifi), 'Wi-Fi')
         self.assertEqual(str(self.condo), 'Downtown Condo (Edmonton, Canada)')
         self.assertEqual(str(link), 'Downtown Condo (Edmonton, Canada) — Wi-Fi')
+
 
 class PropertyAvailabilityFilterTestCase(APITestCase):
     def setUp(self):
