@@ -1,10 +1,14 @@
 # Your code here.
+from datetime import date
+
 from django.contrib.auth import get_user_model
 from rest_framework.test import APITestCase
 
-from booking_app.models import Amenity, Property, PropertyAmenity
+from booking_app.models import Amenity, Booking, Property, PropertyAmenity
 
 User = get_user_model()
+
+
 
 
 def make_property(host, **overrides):
@@ -378,3 +382,58 @@ class PropertyViewSetTestCase(APITestCase):
         self.assertEqual(str(self.wifi), 'Wi-Fi')
         self.assertEqual(str(self.condo), 'Downtown Condo (Edmonton, Canada)')
         self.assertEqual(str(link), 'Downtown Condo (Edmonton, Canada) — Wi-Fi')
+
+class PropertyAvailabilityFilterTestCase(APITestCase):
+    def setUp(self):
+        self.host = User.objects.create_user(
+            username='host', password='testpass123', role='host'
+        )
+        self.guest = User.objects.create_user(
+            username='guest', password='testpass123', role='guest'
+        )
+        self.booked = make_property(self.host, name='Booked Place')
+        self.free = make_property(self.host, name='Free Place')
+
+        Booking.objects.create(
+            property=self.booked,
+            guest=self.guest,
+            check_in_date=date(2027, 1, 10),
+            check_out_date=date(2027, 1, 15),
+            num_guests=2,
+            status=Booking.STATUS_CONFIRMED,
+        )
+
+    def search(self, check_in, check_out):
+        response = self.client.get(
+            '/api/v1/properties/',
+            {'check_in_date': check_in, 'check_out_date': check_out},
+        )
+        return sorted(p['name'] for p in response.data['results'])
+
+    def test_overlapping_booking_hides_property(self):
+        self.assertEqual(self.search('2027-01-12', '2027-01-18'), ['Free Place'])
+
+    def test_booking_inside_requested_dates_hides_property(self):
+        self.assertEqual(self.search('2027-01-01', '2027-01-31'), ['Free Place'])
+
+    def test_back_to_back_stay_is_allowed(self):
+        self.assertEqual(
+            self.search('2027-01-15', '2027-01-20'), ['Booked Place', 'Free Place']
+        )
+
+    def test_non_overlapping_dates_show_property(self):
+        self.assertEqual(
+            self.search('2027-02-01', '2027-02-05'), ['Booked Place', 'Free Place']
+        )
+
+    def test_cancelled_booking_does_not_block(self):
+        Booking.objects.update(status=Booking.STATUS_CANCELLED)
+
+        self.assertEqual(
+            self.search('2027-01-12', '2027-01-18'), ['Booked Place', 'Free Place']
+        )
+
+    def test_only_one_date_does_not_filter(self):
+        response = self.client.get('/api/v1/properties/', {'check_in_date': '2027-01-12'})
+
+        self.assertEqual(response.data['count'], 2)
