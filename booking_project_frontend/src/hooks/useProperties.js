@@ -25,5 +25,7 @@ export default function useProperties() {
     isError,
     error,
     submitCreateProperty,
+    hasNext: Boolean(data?.next),
+    hasPrevious: Boolean(data?.previous),
   }
 }
