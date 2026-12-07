@@ -32,16 +32,17 @@ export function setAuthCallbacks({ onTokenRefresh, onLogout }) {
 //        d. If the refresh throws, call _onLogout?.() to clear auth state
 //   5. Return the (possibly retried) response
 export default async function apiClient(endpoint, options = {}) {
+  const { _skipAuthRefresh, ...fetchOptions } = options
   const url = `${BASE_URL}${endpoint}`
   const token = localStorage.getItem('earthbnb_access')
 
-  const headers = {
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    ...options.headers,
+  const headers = new Headers(fetchOptions.headers)
+  if (token) {
+    headers.set('Authorization', `Bearer ${token}`)
   }
 
   let response = await fetch(url, {
-    ...options,
+    ...fetchOptions,
     headers,
   })
 
@@ -53,7 +54,7 @@ export default async function apiClient(endpoint, options = {}) {
     response.status === 401 &&
     _onTokenRefresh &&
     token &&
-    !options._skipAuthRefresh &&
+    !_skipAuthRefresh &&
     !isAuthEndpoint
   ) {
     let newToken
@@ -70,12 +71,12 @@ export default async function apiClient(endpoint, options = {}) {
       throw error
     }
 
+    const retryHeaders = new Headers(fetchOptions.headers)
+    retryHeaders.set('Authorization', `Bearer ${newToken}`)
+
     response = await fetch(url, {
-      ...options,
-      headers: {
-        ...options.headers,
-        Authorization: `Bearer ${newToken}`,
-      },
+      ...fetchOptions,
+      headers: retryHeaders,
     })
   }
 
