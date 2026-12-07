@@ -45,7 +45,16 @@ export default async function apiClient(endpoint, options = {}) {
     headers,
   })
 
-  if (response.status === 401 && _onTokenRefresh && token) {
+  const isRefreshEndpoint = endpoint.includes('/auth/token/refresh')
+
+  if (
+    response.status === 401 &&
+    _onTokenRefresh &&
+    token &&
+    !options._skipAuthRefresh &&
+    !isRefreshEndpoint
+  ) {
+    let newToken
     try {
       if (!_refreshPromise) {
         _refreshPromise = _onTokenRefresh().finally(() => {
@@ -53,19 +62,19 @@ export default async function apiClient(endpoint, options = {}) {
         })
       }
 
-      const newToken = await _refreshPromise
-
-      response = await fetch(url, {
-        ...options,
-        headers: {
-          ...options.headers,
-          Authorization: `Bearer ${newToken}`,
-        },
-      })
+      newToken = await _refreshPromise
     } catch (error) {
       _onLogout?.()
       throw error
     }
+
+    response = await fetch(url, {
+      ...options,
+      headers: {
+        ...options.headers,
+        Authorization: `Bearer ${newToken}`,
+      },
+    })
   }
 
   return response
