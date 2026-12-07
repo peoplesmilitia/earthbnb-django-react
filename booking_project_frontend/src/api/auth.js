@@ -1,8 +1,6 @@
 // Imports needed: apiClient (default) from './client'
 import apiClient from './client'
 
-const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api/v1'
-
 // Authentication API functions
 // All functions use apiClient so that the Authorization header and
 // token-refresh logic are handled automatically.
@@ -37,7 +35,7 @@ export async function loginUser({ username, password }) {
 // sends a POST request to /auth/token/refresh/ with { refresh } as a JSON body.
 // Return the raw response (contains a new access token on success).
 export async function refreshToken({ refresh }) {
-  return fetch(`${BASE_URL}/auth/token/refresh/`, {
+  return apiClient('/auth/token/refresh/', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
