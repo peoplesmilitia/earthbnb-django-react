@@ -1,20 +1,22 @@
-// Imports needed: apiClient (default) from './client'
+import apiClient from './client'
 
-// Host API functions
-// These functions call host-specific endpoints that require authentication.
+export async function fetchHostDetails() {
+  const res = await apiClient('/auth/me/')
+  if (!res.ok) throw new Error('Failed to fetch host details.')
+  return res.json()
+}
 
-// TODO: Export an async function `fetchHostDetails()` that
-// sends a GET request to /auth/me/.
-// Throw an Error if the response is not ok.
-// Return the parsed JSON (contains id, username, email, role).
+export async function fetchHostProperties({ page, status } = {}) {
+  const params = new URLSearchParams()
+  if (page) params.append('page', page)
+  if (status) params.append('status', status)
+  const res = await apiClient(`/properties/host_properties/?${params}`)
+  if (!res.ok) throw new Error('Failed to fetch host properties.')
+  return res.json()
+}
 
-// TODO: Export an async function `fetchHostProperties({ page, status } = {})` that
-// builds a URLSearchParams object from page and status (only append each if truthy),
-// sends a GET request to /properties/host_properties/ with those query params,
-// throws an Error if the response is not ok,
-// and returns the parsed JSON (paginated list: { count, next, previous, results }).
-
-// TODO: Export an async function `fetchHostStats()` that
-// sends a GET request to /properties/host_stats/.
-// Throw an Error if the response is not ok.
-// Return the parsed JSON (contains total_listings, bookings_last_30_days, earnings_last_30_days).
+export async function fetchHostStats() {
+  const res = await apiClient('/properties/host_stats/')
+  if (!res.ok) throw new Error('Failed to fetch host stats.')
+  return res.json()
+}
