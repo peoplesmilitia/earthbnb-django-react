@@ -85,7 +85,7 @@ export function AuthProvider({ children }) {
         const errorData = await response.json()
         message = formatErrorDetail(errorData.detail ?? errorData, message)
       } catch {
-        // Non-JSON error response (e.g., 502 HTML page); keep fallback message
+        // Ignore JSON parse errors
       }
       throw new Error(message)
     }
