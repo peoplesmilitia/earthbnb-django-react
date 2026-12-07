@@ -57,7 +57,7 @@ export function AuthProvider({ children }) {
       throw new Error('No refresh token available')
     }
 
-    const response = await refreshToken({ refresh: currentRefresh })
+    const response = await refreshToken(currentRefresh)
     if (!response.ok) {
       if (response.status === 401 || response.status === 403) {
         logout()
@@ -77,7 +77,7 @@ export function AuthProvider({ children }) {
   }, [logout])
 
   const login = useCallback(async ({ username, password }) => {
-    const response = await loginUser({ username, password })
+    const response = await loginUser(username, password)
 
     if (!response.ok) {
       let message = 'Invalid username or password'
@@ -85,7 +85,7 @@ export function AuthProvider({ children }) {
         const errorData = await response.json()
         message = formatErrorDetail(errorData.detail ?? errorData, message)
       } catch {
-        // Ignore JSON parse errors
+        // Non-JSON error response; keep fallback message
       }
       throw new Error(message)
     }

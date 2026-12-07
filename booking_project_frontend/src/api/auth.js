@@ -5,10 +5,10 @@ import apiClient from './client'
 // All functions use apiClient so that the Authorization header and
 // token-refresh logic are handled automatically.
 
-// TODO: Export an async function `registerUser({ username, email, password, role })` that
+// TODO: Export an async function `registerUser(username, email, password, role)` that
 // sends a POST request to /auth/register/ with the provided fields as a JSON body.
 // Return the raw response so the caller can check .ok and parse .json().
-export async function registerUser({ username, email, password, role }) {
+export async function registerUser(username, email, password, role) {
   return apiClient('/auth/register/', {
     method: 'POST',
     headers: {
@@ -18,10 +18,10 @@ export async function registerUser({ username, email, password, role }) {
   })
 }
 
-// TODO: Export an async function `loginUser({ username, password })` that
+// TODO: Export an async function `loginUser(username, password)` that
 // sends a POST request to /auth/login/ with the credentials as a JSON body.
 // Return the raw response (contains access + refresh tokens on success).
-export async function loginUser({ username, password }) {
+export async function loginUser(username, password) {
   return apiClient('/auth/login/', {
     method: 'POST',
     headers: {
@@ -31,16 +31,16 @@ export async function loginUser({ username, password }) {
   })
 }
 
-// TODO: Export an async function `refreshToken({ refresh })` that
-// sends a POST request to /auth/token/refresh/ with { refresh } as a JSON body.
+// TODO: Export an async function `refreshToken(refreshToken)` that
+// sends a POST request to /auth/token/refresh/ with { refresh: refreshToken } as a JSON body.
 // Return the raw response (contains a new access token on success).
-export async function refreshToken({ refresh }) {
+export async function refreshToken(refreshToken) {
   return apiClient('/auth/token/refresh/', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ refresh }),
+    body: JSON.stringify({ refresh: refreshToken }),
   })
 }
 
