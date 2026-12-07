@@ -8,6 +8,23 @@ const ACCESS_STORAGE_KEY = 'earthbnb_access'
 const REFRESH_STORAGE_KEY = 'earthbnb_refresh'
 const USER_STORAGE_KEY = 'earthbnb_user'
 
+function formatErrorDetail(detail, fallback) {
+  if (!detail) return fallback
+  if (typeof detail === 'string') return detail
+  if (Array.isArray(detail)) {
+    return detail.map((item) => formatErrorDetail(item, '')).filter(Boolean).join(', ') || fallback
+  }
+  if (typeof detail === 'object') {
+    return (
+      Object.entries(detail)
+        .map(([key, val]) => `${key}: ${formatErrorDetail(val, '')}`)
+        .filter(Boolean)
+        .join('; ') || fallback
+    )
+  }
+  return String(detail)
+}
+
 export function AuthProvider({ children }) {
   const [tokens, setTokens] = useState(() => {
     const access = localStorage.getItem(ACCESS_STORAGE_KEY)
@@ -42,7 +59,9 @@ export function AuthProvider({ children }) {
 
     const response = await refreshToken({ refresh: currentRefresh })
     if (!response.ok) {
-      logout()
+      if (response.status === 401 || response.status === 403) {
+        logout()
+      }
       throw new Error('Failed to refresh access token')
     }
 
@@ -59,11 +78,19 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(async ({ username, password }) => {
     const response = await loginUser({ username, password })
-    const data = await response.json()
 
     if (!response.ok) {
-      throw new Error(data.detail || 'Invalid username or password')
+      let message = 'Invalid username or password'
+      try {
+        const errorData = await response.json()
+        message = formatErrorDetail(errorData.detail ?? errorData, message)
+      } catch {
+        // Non-JSON error response (e.g., 502 HTML page); keep fallback message
+      }
+      throw new Error(message)
     }
+
+    const data = await response.json()
 
     const nextTokens = {
       access: data.access,
