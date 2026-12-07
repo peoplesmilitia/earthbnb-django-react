@@ -46,24 +46,24 @@ Group your prompts by feature or functionality, and provide the specific prompts
 
 ### Part 5: Frontend Setup, API Client, and Authentication
 
-### 5.1 Initialize React Project and Install Dependencies
+### 5.1 - Initialize react dependencies and vite env config
 
 - "how do i initialize the react vite project, install react-router-dom, tanstack query, and daisyui, and set up the folder structure?"
 - "where and how can i set up the backend api url, do i create new files if so where?"
 
-### 5.2 Create API Client Layer
+### 5.2.1 - Implement Base API Client with 401 Refresh Bridge
 
-- "how do i set up apiClient in src/api/client.js to attach the jwt token and automatically refresh it when a request returns 401?"
-- "how do i stop apiClient from sending multiple refresh requests at the same time if a few api calls fail with 401 together?"
-- "how do i write the registerUser, loginUser, refreshToken, and fetchMe functions in src/api/auth.js using apiClient?"
+- "how do i set up apiClient in src/api/client.js to attach the jwt token and refresh it on 401?"
+- "how do i stop apiClient from sending multiple refresh requests at the same time?"
 
-### 5.3 Create Context Providers
+### 5.2.2, 5.3.1, 5.4.1 - Create auth api context and hook
 
-- "how do i create AuthContext to save the user info and jwt tokens in localStorage and keep them loaded when the page refreshes?"
-- "how do i hook AuthContext's refresh and logout functions into apiClient so expired tokens log the user out automatically?"
-- "how do i make a toast notification context in react that auto-hides the alert after 3.5 seconds using daisyui?"
+- "how do i write registerUser, loginUser, refreshToken, and fetchMe in src/api/auth.js?"
+- "how do i create AuthContext to save user info and tokens in localStorage?"
+- "how do i connect AuthContext refresh and logout to apiClient?"
+- "how do i make a useAuth hook for AuthContext?"
 
-### 5.4 Create Custom Hooks
+### 5.3.3, 5.4.3 - Create Toast Notification Context and Hook
 
-- "how do i make a useAuth hook so components can easily get the logged in user, login, and logout functions?"
-- "how do i write the useNotification hook to trigger the toast notifications from any component?"
+- "how do i make a toast notification context in react that auto-hides after 3.5 seconds using daisyui?"
+- "how do i write the useNotification hook to trigger notifications from any component?"
