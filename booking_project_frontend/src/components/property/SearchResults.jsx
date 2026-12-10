@@ -1,19 +1,39 @@
-// Imports needed: useProperties (default) from '../../hooks/useProperties'
-//                 PropertyCard (default) from './PropertyCard'
-//                 SearchResultsPagination (default) from './SearchResultsPagination'
+import useProperties from '../../hooks/useProperties'
+import PropertyCard from './PropertyCard'
+import SearchResultsPagination from './SearchResultsPagination'
 
-// TODO: Export a default function `SearchResults()` that:
-//   1. Calls useProperties() to get { properties, count, isLoading, isError }.
-//   2. If isLoading, renders a <section> with:
-//      - A green loading banner with a spinner and "Searching for properties…"
-//      - A responsive 3-column skeleton grid of 6 placeholder cards
-//        (each card has a skeleton image area and three skeleton text lines)
-//   3. If isError, renders a <section> with an error alert:
-//      "Failed to load properties. Please try again."
-//   4. Otherwise renders a <section> with:
-//      - A green banner showing the count and "property / properties found"
-//      - If properties.length === 0: a centred empty-state message with a house emoji,
-//        "No properties found", and "Try adjusting your search or filters."
-//      - Otherwise: a responsive 3-column grid of <PropertyCard> components,
-//        spreading each property object as props (key={property.id})
-//      - <SearchResultsPagination /> below the grid
+export default function SearchResults() {
+  const { properties, count, isLoading, isError, error, hasNext, hasPrevious } = useProperties()
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center py-12">
+        <span className="loading loading-spinner loading-lg"></span>
+      </div>
+    )
+  }
+
+  if (isError) {
+    return (
+      <div role="alert" className="alert alert-error">
+        <span>{error?.message ?? 'Failed to load properties.'}</span>
+      </div>
+    )
+  }
+
+  return (
+    <section>
+      <p className="mb-4 text-sm opacity-70">{count} properties found</p>
+      {properties.length === 0 ? (
+        <p className="py-12 text-center">No properties match your search.</p>
+      ) : (
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {properties.map((property) => (
+            <PropertyCard key={property.id} property={property} />
+          ))}
+        </div>
+      )}
+      <SearchResultsPagination hasNext={hasNext} hasPrevious={hasPrevious} />
+    </section>
+  )
+}
