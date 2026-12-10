@@ -5,10 +5,11 @@ import usePropertySearchFilters from './usePropertySearchFilters'
 export default function useHostProperties(status) {
   const { filters } = usePropertySearchFilters()
   const page = filters?.page ?? 1
+  const activeStatus = status ?? filters?.status
 
   const { data, isLoading, isError, error } = useQuery({
-    queryKey: ['host-properties', page, status],
-    queryFn: () => fetchHostProperties({ page, status }),
+    queryKey: ['host-properties', page, activeStatus],
+    queryFn: () => fetchHostProperties(page, activeStatus),
   })
 
   return {

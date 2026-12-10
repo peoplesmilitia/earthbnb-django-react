@@ -6,7 +6,7 @@ export async function fetchHostDetails() {
   return res.json()
 }
 
-export async function fetchHostProperties({ page, status } = {}) {
+export async function fetchHostProperties(page, status) {
   const params = new URLSearchParams()
   if (page) params.append('page', page)
   if (status) params.append('status', status)
