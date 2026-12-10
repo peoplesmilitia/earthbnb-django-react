@@ -8,23 +8,6 @@ const ACCESS_STORAGE_KEY = 'earthbnb_access'
 const REFRESH_STORAGE_KEY = 'earthbnb_refresh'
 const USER_STORAGE_KEY = 'earthbnb_user'
 
-function formatErrorDetail(detail, fallback) {
-  if (!detail) return fallback
-  if (typeof detail === 'string') return detail
-  if (Array.isArray(detail)) {
-    return detail.map((item) => formatErrorDetail(item, '')).filter(Boolean).join(', ') || fallback
-  }
-  if (typeof detail === 'object') {
-    return (
-      Object.entries(detail)
-        .map(([key, val]) => `${key}: ${formatErrorDetail(val, '')}`)
-        .filter(Boolean)
-        .join('; ') || fallback
-    )
-  }
-  return String(detail)
-}
-
 export function AuthProvider({ children }) {
   const [tokens, setTokens] = useState(() => {
     const access = localStorage.getItem(ACCESS_STORAGE_KEY)
@@ -33,10 +16,10 @@ export function AuthProvider({ children }) {
   })
 
   const [user, setUser] = useState(() => {
-    const storedUser = localStorage.getItem(USER_STORAGE_KEY)
-    if (!storedUser) return null
+    const stored = localStorage.getItem(USER_STORAGE_KEY)
+    if (!stored) return null
     try {
-      return JSON.parse(storedUser)
+      return JSON.parse(stored)
     } catch {
       return null
     }
@@ -76,30 +59,17 @@ export function AuthProvider({ children }) {
     return newAccess
   }, [logout])
 
-  const login = useCallback(async ({ username, password }) => {
+  const login = useCallback(async (username, password) => {
     const response = await loginUser(username, password)
+    const data = await response.json().catch(() => ({}))
 
     if (!response.ok) {
-      let message = 'Invalid username or password'
-      try {
-        const errorData = await response.json()
-        message = formatErrorDetail(errorData.detail ?? errorData, message)
-      } catch {
-        // Non-JSON error response; keep fallback message
-      }
-      throw new Error(message)
+      throw new Error(data.detail || 'Invalid username or password')
     }
 
-    const data = await response.json()
-
-    const nextTokens = {
-      access: data.access,
-      refresh: data.refresh,
-    }
-
-    localStorage.setItem(ACCESS_STORAGE_KEY, nextTokens.access)
-    localStorage.setItem(REFRESH_STORAGE_KEY, nextTokens.refresh)
-    setTokens(nextTokens)
+    localStorage.setItem(ACCESS_STORAGE_KEY, data.access)
+    localStorage.setItem(REFRESH_STORAGE_KEY, data.refresh)
+    setTokens({ access: data.access, refresh: data.refresh })
 
     const meResponse = await fetchMe()
     if (!meResponse.ok) {
@@ -121,34 +91,27 @@ export function AuthProvider({ children }) {
   }, [logout])
 
   useEffect(() => {
-    setAuthCallbacks({
-      onTokenRefresh: refresh,
-      onLogout: logout,
-    })
+    setAuthCallbacks({ onTokenRefresh: refresh, onLogout: logout })
   }, [refresh, logout])
 
   useEffect(() => {
-    const access = localStorage.getItem(ACCESS_STORAGE_KEY)
-    if (!access) return
+    if (!localStorage.getItem(ACCESS_STORAGE_KEY)) return
 
     let isActive = true
 
-    async function hydrateUser() {
-      const response = await fetchMe()
-      if (!isActive || !response.ok) return
-
-      const meData = await response.json()
-      const userInfo = {
-        id: meData.id,
-        username: meData.username,
-        role: meData.role,
-      }
-
-      localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(userInfo))
-      setUser(userInfo)
-    }
-
-    hydrateUser().catch(() => {})
+    fetchMe()
+      .then((res) => (res.ok ? res.json() : null))
+      .then((meData) => {
+        if (!isActive || !meData) return
+        const userInfo = {
+          id: meData.id,
+          username: meData.username,
+          role: meData.role,
+        }
+        localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(userInfo))
+        setUser(userInfo)
+      })
+      .catch(() => {})
 
     return () => {
       isActive = false
