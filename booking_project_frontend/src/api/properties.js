@@ -2,6 +2,10 @@ import apiClient from './client'
 
 const FILTER_PARAMS = {
   search: 'search',
+  city: 'city',
+  country: 'country',
+  status: 'status',
+  bedrooms: 'bedrooms',
   min_price: 'min_price',
   max_price: 'max_price',
   property_type: 'property_type',
@@ -23,6 +27,7 @@ export async function fetchProperties(filters = {}) {
   Object.entries(FILTER_PARAMS).forEach(([key, param]) => {
     if (filters[key]) params.append(param, filters[key])
   })
+  ;(filters.amenities ?? []).forEach((id) => params.append('amenities', id))
   const res = await apiClient(`/properties/?${params}`)
   if (!res.ok) throw new Error('Failed to fetch properties.')
   return res.json()
