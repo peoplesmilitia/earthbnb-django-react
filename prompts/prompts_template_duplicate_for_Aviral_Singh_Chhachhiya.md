@@ -67,3 +67,9 @@ Group your prompts by feature or functionality, and provide the specific prompts
 
 - "how do i make a toast notification context in react that auto-hides after 3.5 seconds using daisyui?"
 - "how do i write the useNotification hook to trigger notifications from any component?"
+
+### Part 8: Frontend Components - Host Management
+
+### 8.1.1 - Create HostStatsCard Component
+
+- "how do i create HostStatsCard.jsx in src/components/host/ using daisyui with a green color scheme to display a stat title, value, and description?"
