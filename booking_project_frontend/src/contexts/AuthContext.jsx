@@ -4,15 +4,19 @@ import { setAuthCallbacks } from '../api/client'
 
 export const AuthContext = createContext(null)
 
+const ACCESS_STORAGE_KEY = 'earthbnb_access'
+const REFRESH_STORAGE_KEY = 'earthbnb_refresh'
+const USER_STORAGE_KEY = 'earthbnb_user'
+
 export function AuthProvider({ children }) {
   const [tokens, setTokens] = useState(() => {
-    const access = localStorage.getItem('earthbnb_access')
-    const refresh = localStorage.getItem('earthbnb_refresh')
+    const access = localStorage.getItem(ACCESS_STORAGE_KEY)
+    const refresh = localStorage.getItem(REFRESH_STORAGE_KEY)
     return access || refresh ? { access, refresh } : null
   })
 
   const [user, setUser] = useState(() => {
-    const stored = localStorage.getItem('earthbnb_user')
+    const stored = localStorage.getItem(USER_STORAGE_KEY)
     if (!stored) return null
     try {
       return JSON.parse(stored)
@@ -22,15 +26,15 @@ export function AuthProvider({ children }) {
   })
 
   const logout = useCallback(() => {
-    localStorage.removeItem('earthbnb_access')
-    localStorage.removeItem('earthbnb_refresh')
-    localStorage.removeItem('earthbnb_user')
+    localStorage.removeItem(ACCESS_STORAGE_KEY)
+    localStorage.removeItem(REFRESH_STORAGE_KEY)
+    localStorage.removeItem(USER_STORAGE_KEY)
     setTokens(null)
     setUser(null)
   }, [])
 
   const refresh = useCallback(async () => {
-    const currentRefresh = localStorage.getItem('earthbnb_refresh')
+    const currentRefresh = localStorage.getItem(REFRESH_STORAGE_KEY)
     if (!currentRefresh) {
       logout()
       throw new Error('No refresh token available')
@@ -38,7 +42,9 @@ export function AuthProvider({ children }) {
 
     const response = await refreshToken(currentRefresh)
     if (!response.ok) {
-      logout()
+      if (response.status === 401 || response.status === 403) {
+        logout()
+      }
       throw new Error('Failed to refresh access token')
     }
 
@@ -46,8 +52,8 @@ export function AuthProvider({ children }) {
     const newAccess = data.access
     const newRefresh = data.refresh ?? currentRefresh
 
-    localStorage.setItem('earthbnb_access', newAccess)
-    localStorage.setItem('earthbnb_refresh', newRefresh)
+    localStorage.setItem(ACCESS_STORAGE_KEY, newAccess)
+    localStorage.setItem(REFRESH_STORAGE_KEY, newRefresh)
     setTokens({ access: newAccess, refresh: newRefresh })
 
     return newAccess
@@ -61,8 +67,8 @@ export function AuthProvider({ children }) {
       throw new Error(data.detail || 'Invalid username or password')
     }
 
-    localStorage.setItem('earthbnb_access', data.access)
-    localStorage.setItem('earthbnb_refresh', data.refresh)
+    localStorage.setItem(ACCESS_STORAGE_KEY, data.access)
+    localStorage.setItem(REFRESH_STORAGE_KEY, data.refresh)
     setTokens({ access: data.access, refresh: data.refresh })
 
     const meResponse = await fetchMe()
@@ -78,7 +84,7 @@ export function AuthProvider({ children }) {
       role: meData.role,
     }
 
-    localStorage.setItem('earthbnb_user', JSON.stringify(userInfo))
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(userInfo))
     setUser(userInfo)
 
     return userInfo
@@ -89,21 +95,27 @@ export function AuthProvider({ children }) {
   }, [refresh, logout])
 
   useEffect(() => {
-    if (!localStorage.getItem('earthbnb_access')) return
+    if (!localStorage.getItem(ACCESS_STORAGE_KEY)) return
+
+    let isActive = true
 
     fetchMe()
       .then((res) => (res.ok ? res.json() : null))
       .then((meData) => {
-        if (!meData) return
+        if (!isActive || !meData) return
         const userInfo = {
           id: meData.id,
           username: meData.username,
           role: meData.role,
         }
-        localStorage.setItem('earthbnb_user', JSON.stringify(userInfo))
+        localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(userInfo))
         setUser(userInfo)
       })
       .catch(() => {})
+
+    return () => {
+      isActive = false
+    }
   }, [])
 
   return (
