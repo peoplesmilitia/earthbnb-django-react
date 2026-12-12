@@ -20,7 +20,7 @@ function LoginPage() {
     setIsSubmitting(true)
 
     try {
-      await login({ username, password })
+      await login(username, password)
       navigate(from, { replace: true })
     } catch (err) {
       setError(err?.message || 'Invalid username or password.')

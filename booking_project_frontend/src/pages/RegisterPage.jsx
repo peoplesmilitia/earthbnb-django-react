@@ -24,7 +24,11 @@ function RegisterPage() {
     setIsSubmitting(true)
 
     try {
-      await registerUser(form)
+      const res = await registerUser(form.username, form.email, form.password, form.role)
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        throw new Error(Object.values(data).flat().join(' ') || 'Registration failed.')
+      }
       navigate('/login')
     } catch (err) {
       setError(err?.message || 'Registration failed. Please check your details.')
