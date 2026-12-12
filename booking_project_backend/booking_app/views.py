@@ -1,6 +1,6 @@
 # viewsets here.
 from datetime import timedelta
-
+from rest_framework import mixins, viewsets
 from django.apps import apps
 from django.db.models import Q
 from django.utils import timezone
@@ -19,7 +19,11 @@ from booking_app.serializers import (
     ReadOnlyPropertySerializer,
 )
 from core.permissions import IsHostUser, IsPropertyHost
-
+from booking_app.models import Booking, Property
+from booking_app.serializers import (
+	BookingSerializer,
+	CreateUpdatePropertySerializer,
+)
 
 class PropertyViewSet(viewsets.ModelViewSet):
     queryset = (
@@ -34,16 +38,19 @@ class PropertyViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         queryset = self.queryset
+        user = self.request.user
         if self.action == "list" and "status" not in self.request.query_params:
-            queryset = queryset.filter(status=Property.STATUS_PUBLISHED)
-        if self.action == "retrieve":
-            queryset = queryset.filter(
-                Q(status=Property.STATUS_PUBLISHED) | Q(host=self.request.user)
-            )
+            return queryset.filter(status=Property.STATUS_PUBLISHED)
+        if self.action in ("list", "retrieve"):
+            # Unpublished listings are only visible to the host who owns them.
+            visible = Q(status=Property.STATUS_PUBLISHED)
+            if user.is_authenticated:
+                visible |= Q(host=user)
+            return queryset.filter(visible)
         return queryset
 
     def get_permissions(self):
-        if self.action == "list":
+        if self.action in ("list", "retrieve"):
             return [AllowAny()]
         if self.action in ("create", "host_properties", "host_stats"):
             return [IsAuthenticated(), IsHostUser()]
@@ -103,3 +110,20 @@ class PropertyViewSet(viewsets.ModelViewSet):
                 "earnings_last_30_days": earnings,
             }
         )
+
+class BookingViewSet(
+	mixins.CreateModelMixin,
+	mixins.ListModelMixin,
+	viewsets.GenericViewSet,
+):
+	serializer_class = BookingSerializer
+	permission_classes = [IsAuthenticated]
+	
+	def get_queryset(self):
+		return (
+			Booking.objects.filter(guest=self.request.user)
+			.select_related("property", "guest")
+			.order_by("check_in_date")
+		)
+	def perform_create(self, serializer):
+		serializer.save(guest=self.request.user)
