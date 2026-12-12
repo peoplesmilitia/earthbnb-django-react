@@ -89,3 +89,21 @@ Group your prompts by feature or functionality, and provide the specific prompts
 ### 8.1.1 - Create HostStatsCard Component
 
 - "how do i build HostStatsCard.jsx using daisyui stat classes with a green color scheme for title, formatted value, and description?"
+
+### Part 9: Frontend Pages and Routing
+
+### 9.1.2 - Create LoginPage Component
+
+- "how do i build LoginPage.jsx with daisyui form inputs, useAuth login handling, error alerts, and post-login redirect to location.state.from?"
+
+### 9.1.3 - Create RegisterPage Component
+
+- "how do i create RegisterPage.jsx with username, email, password, and guest/host role selection calling registerUser and redirecting to /login?"
+
+### 9.2.1 - Configure Application Routes in App.jsx
+
+- "how do i set up react router routes in App.jsx with ProtectedRoute guards for /properties/:id, /hosts/:id, and /listings/add?"
+
+### 9.2.2 - Wrap Application with Context Providers in App.jsx
+
+- "how do i wrap App.jsx in QueryClientProvider, NotificationProvider, and AuthProvider and resolve relative import paths in MainLayout.jsx?"
