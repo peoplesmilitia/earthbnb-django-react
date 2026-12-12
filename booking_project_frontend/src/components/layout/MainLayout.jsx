@@ -1,5 +1,5 @@
-import Navbar from '../components/layout/Navbar'
-import DrawerLayout from '../components/layout/DrawerLayout'
+import Navbar from './Navbar'
+import DrawerLayout from './DrawerLayout'
 
 function MainLayout({ children, sidebar = null, title = '' }) {
   return (
