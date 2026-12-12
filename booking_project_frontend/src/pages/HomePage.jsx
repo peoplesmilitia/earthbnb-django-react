@@ -1,4 +1,4 @@
-import DrawerLayout from '../components/layout/DrawerLayout'
+import MainLayout from '../components/layout/MainLayout'
 import SearchPropertiesForm from '../components/forms/SearchPropertiesForm'
 import PropertyPriceFilter from '../components/forms/filters/PropertyPriceFilter'
 import PropertyTypeFilter from '../components/forms/filters/PropertyTypeFilter'
@@ -14,11 +14,11 @@ export default function HomePage() {
   )
 
   return (
-    <DrawerLayout sidebar={sidebar}>
+    <MainLayout sidebar={sidebar}>
       <div className="flex flex-col gap-6 p-4 md:p-6">
         <SearchPropertiesForm />
         <SearchResults />
       </div>
-    </DrawerLayout>
+    </MainLayout>
   )
 }
