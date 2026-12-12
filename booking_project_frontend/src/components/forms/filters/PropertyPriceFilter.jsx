@@ -6,8 +6,8 @@ const STEP = 50
 
 function PropertyPriceFilter() {
   const { filters, updateFilters } = usePropertySearchFilters()
-  const minPrice = Number(filters?.min_price ?? MIN)
-  const maxPrice = Number(filters?.max_price ?? MAX)
+  const minPrice = Number(filters?.min_price || MIN)
+  const maxPrice = Number(filters?.max_price || MAX)
 
   function handleMinChange(e) {
     const value = Math.min(Number(e.target.value), maxPrice - STEP)
