@@ -3,6 +3,7 @@ import useAuth from '../../hooks/useAuth'
 
 function Navbar() {
   const { user, logout } = useAuth()
+  const hostId = user?.host?.id ?? user?.host_id ?? user?.id
 
   return (
     <div className="navbar bg-base-100 shadow-sm">
@@ -20,13 +21,17 @@ function Navbar() {
             If user is not authenticated, show a "Sign In" link button to /login. */}
         {user ? (
           <div className="dropdown dropdown-end">
-            <div tabIndex={0} role="button" className="btn btn-ghost btn-circle avatar placeholder">
+            <button
+              type="button"
+              aria-label="User menu"
+              className="btn btn-ghost btn-circle avatar placeholder"
+            >
               <div className="bg-neutral text-neutral-content w-10 rounded-full">
                 <span className="text-sm font-semibold uppercase">
                   {user.username?.charAt(0) || 'U'}
                 </span>
               </div>
-            </div>
+            </button>
             <ul
               tabIndex={0}
               className="menu menu-sm dropdown-content bg-base-100 rounded-box z-50 mt-3 w-52 p-2 shadow border border-base-300"
@@ -34,13 +39,13 @@ function Navbar() {
               <li className="menu-title">
                 <span>{user.username}</span>
               </li>
-              {user.role === 'host' && (
+              {user.role === 'host' && hostId && (
                 <li>
-                  <Link to={`/hosts/${user.id}`}>My Host Profile</Link>
+                  <Link to={`/hosts/${hostId}`}>My Host Profile</Link>
                 </li>
               )}
               <li>
-                <button type="button" onClick={logout}>
+                <button type="button" onClick={() => logout()}>
                   Sign out
                 </button>
               </li>
