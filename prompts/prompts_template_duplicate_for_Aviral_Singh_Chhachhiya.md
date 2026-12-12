@@ -68,18 +68,24 @@ Group your prompts by feature or functionality, and provide the specific prompts
 - "how do i make a toast notification context in react that auto-hides after 3.5 seconds using daisyui?"
 - "how do i write the useNotification hook to trigger notifications from any component?"
 
-### Part 6: Layout, Authentication, and Form Components
+### Part 6: Frontend Layout and Navigation
 
 ### 6.1.1 - Create Navbar Component
 
-- "how do i update Navbar.jsx with useAuth so it shows the user's initial avatar, username, a conditional 'My Host Profile' link for hosts, and a sign out button when logged in?"
-- "how do i render a daisyui dropdown in Navbar.jsx that falls back to a 'Sign In' button when no user is authenticated?"
+- "how do i build Navbar.jsx with daisyui so it shows a Sign In button when logged out and a user initial avatar dropdown when logged in?"
+- "how do i show the My Host Profile link to /hosts/:id only when user.role === 'host' and hook up the Sign out button?"
 
 ### 6.1.3 - Create MainLayout Component
 
-- "how do i create MainLayout.jsx in src/components/layout/ to wrap pages with Navbar and conditionally render DrawerLayout when a sidebar prop is passed?"
+- "how do i write MainLayout.jsx so it always renders Navbar and optionally wraps children in DrawerLayout?"
 
 ### 6.2.1 - Create ProtectedRoute Component
 
-- "how do i create ProtectedRoute.jsx in src/components/auth/ to redirect unauthenticated users to /login while preserving the return url in router state?"
-- "how do i add an optional requiredRole prop to ProtectedRoute.jsx that renders an 'Unauthorized' message when the user's role doesn't match?"
+- "how do i build ProtectedRoute.jsx to redirect unauthenticated users to /login while preserving the return url in location state?"
+- "how do i add optional requiredRole checking to ProtectedRoute.jsx so users without the right role see an unauthorized message?"
+
+### Part 8: Frontend Components - Host Management
+
+### 8.1.1 - Create HostStatsCard Component
+
+- "how do i build HostStatsCard.jsx using daisyui stat classes with a green color scheme for title, formatted value, and description?"
