@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 
 export default function PropertyCard({
   id,
+  name,
   title,
   average_rating,
   city,
@@ -13,12 +14,13 @@ export default function PropertyCard({
   photos = [],
 }) {
   const primaryPhoto = photos.find((photo) => photo.is_primary === true) ?? photos[0] ?? null
+  const displayTitle = name ?? title
 
   return (
-    <div className="card card-compact max-w-sm bg-base-100 shadow">
+    <div className="card card-compact bg-base-100 shadow">
       <figure className="h-48 overflow-hidden">
         {primaryPhoto ? (
-          <img src={primaryPhoto.image} alt={title} className="w-full h-full object-cover" />
+          <img src={primaryPhoto.image} alt={displayTitle} className="w-full h-full object-cover" />
         ) : (
           <div className="w-full h-full flex items-center justify-center bg-base-200 text-gray-500">
             No photo available
@@ -27,7 +29,7 @@ export default function PropertyCard({
       </figure>
       <div className="card-body">
         <div className="flex items-start justify-between gap-2">
-          <h2 className="card-title text-base">{title}</h2>
+          <h2 className="card-title text-base">{displayTitle}</h2>
           {average_rating != null && (
             <span className="text-green-600 font-semibold shrink-0">
               ★ {Number(average_rating).toFixed(1)}
