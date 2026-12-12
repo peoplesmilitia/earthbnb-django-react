@@ -3,7 +3,6 @@ import useAuth from '../../hooks/useAuth'
 
 function Navbar() {
   const { user, logout } = useAuth()
-  const hostId = user?.host?.id ?? user?.host_id ?? user?.id
 
   return (
     <div className="navbar bg-base-100 shadow-sm">
@@ -39,9 +38,9 @@ function Navbar() {
               <li className="menu-title">
                 <span>{user.username}</span>
               </li>
-              {user.role === 'host' && hostId && (
+              {user.role === 'host' && (
                 <li>
-                  <Link to={`/hosts/${hostId}`}>My Host Profile</Link>
+                  <Link to={`/hosts/${user.id}`}>My Host Profile</Link>
                 </li>
               )}
               <li>
