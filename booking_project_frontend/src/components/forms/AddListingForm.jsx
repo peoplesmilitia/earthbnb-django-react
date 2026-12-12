@@ -58,7 +58,7 @@ function AddListingForm() {
     )
   }
 
-  function textField(name, label, type = 'text') {
+  function textField(name, label, type = 'text', step) {
     return (
       <div className="form-control">
         <label className="label" htmlFor={`listing-${name}`}>
@@ -68,6 +68,7 @@ function AddListingForm() {
           id={`listing-${name}`}
           name={name}
           type={type}
+          step={step}
           className="input input-bordered w-full"
           value={form[name]}
           onChange={handleChange}
@@ -132,12 +133,12 @@ function AddListingForm() {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {textField('bedrooms', 'Bedrooms', 'number')}
-        {textField('bathrooms', 'Bathrooms', 'number')}
+        {textField('bathrooms', 'Bathrooms', 'number', '0.5')}
         {textField('max_guests', 'Max guests', 'number')}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {textField('price_per_night', 'Price per night', 'number')}
+        {textField('price_per_night', 'Price per night', 'number', '0.01')}
         <div className="form-control">
           <label className="label" htmlFor="listing-status">
             <span className="label-text">Status</span>
