@@ -7,13 +7,12 @@ import ProtectedRoute from './components/auth/ProtectedRoute'
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
-import PropertyDetails from './pages/PropertyDetailsPage'
-import HostDetailsPage from './pages/HostDetailPage'
+import PropertyDetailsPage from './pages/PropertyDetailsPage'
+import HostDetailsPage from './pages/HostDetailsPage'
 import AddListingPage from './pages/AddListingPage'
 
 const queryClient = new QueryClient()
 
-function App() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
@@ -57,3 +56,5 @@ function App() {
     </QueryClientProvider>
   )
 }
+
+export default App
