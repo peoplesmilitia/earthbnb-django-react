@@ -1,1 +1,59 @@
-// Implement this.
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { AuthProvider } from './contexts/AuthContext'
+import { NotificationProvider } from './contexts/NotificationContext'
+import { PropertySearchFiltersProvider } from './contexts/PropertySearchFiltersContext'
+import ProtectedRoute from './components/auth/ProtectedRoute'
+import HomePage from './pages/HomePage'
+import LoginPage from './pages/LoginPage'
+import RegisterPage from './pages/RegisterPage'
+import PropertyDetails from './pages/PropertyDetailsPage'
+import HostDetailsPage from './pages/HostDetailPage'
+import AddListingPage from './pages/AddListingPage'
+
+const queryClient = new QueryClient()
+
+function App() {
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <NotificationProvider>
+        <AuthProvider>
+          <PropertySearchFiltersProvider>
+            <BrowserRouter>
+              <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
+                <Route
+                  path="/properties/:id"
+                  element={
+                    <ProtectedRoute>
+                      <PropertyDetailsPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/hosts/:id"
+                  element={
+                    <ProtectedRoute requiredRole="host">
+                      <HostDetailsPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/listings/add"
+                  element={
+                    <ProtectedRoute requiredRole="host">
+                      <AddListingPage />
+                    </ProtectedRoute>
+                  }
+                />
+              </Routes>
+            </BrowserRouter>
+          </PropertySearchFiltersProvider>
+        </AuthProvider>
+      </NotificationProvider>
+    </QueryClientProvider>
+  )
+}
