@@ -4,14 +4,14 @@ import AddListingForm from '../components/forms/AddListingForm'
 import useAuth from '../hooks/useAuth'
 import useNotification from '../hooks/useNotification'
 
-function addListingPage() {
+function AddListingPage() {
 	const navigate = useNavigate()
 	const { user } = useAuth()
 	const showNotification = useNotification()
 
 	function handleSuccess(property) {
     showNotification(`"${property.name}" was created successfully!`, 'success')
-		naviagte(`/hosts/${user.id}`)
+		navigate(/hosts/${user.id})
 	}
 
 	function handleError(error) {
@@ -35,3 +35,6 @@ function addListingPage() {
 		</MainLayout>
 	)
 }
+
+
+export default AddListingPage
