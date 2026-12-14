@@ -4,11 +4,11 @@ import HostStatsSection from '../components/host/HostStatsSection'
 import HostPropertyTable from '../components/host/HostPropertyTable'
 import SearchResultsPagination from '../components/property/SearchResultsPagination'
 import useHostDetails from '../hooks/useHostDetails'
-import useHostPropertyies from '../hooks/useHostProperties'
+import useHostProperties from '../hooks/useHostProperties'
 import usePropertySearchFilters from '../hooks/usePropertySearchFilters'
 
 const STATUS_TABS = [
-	{ label: 'All', value: '' }
+	{ label: 'All', value: '' },
 	{ label: 'Published', value: 'published' },
 	{ label: 'Draft', value: 'draft' },
 	{ label: 'Paused', value: 'paused' },
@@ -60,7 +60,7 @@ function HostDetailsPage() {
 	}
 
 	return (
-		    <DrawerLayout title="My Listings" sidebar={sidebar}>
+		    <DrawerLayout title="My Listings">
       <div className="p-6 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
