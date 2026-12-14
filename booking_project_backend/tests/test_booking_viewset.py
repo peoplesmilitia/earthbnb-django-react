@@ -29,18 +29,19 @@ class BookingViewSetTests(APITestCase):
         )
         self.property = Property.objects.create(
             host=self.host,
-            title='Cozy Downtown Loft',
+            name='Cozy Downtown Loft',
             description='Nice loft in the city center',
+            property_type='apartment',
             address='123 Main St',
             city='Edmonton',
-            price_per_night='120.00',
-            property_type='apartment',
+            country='Canada',
             bedrooms=1,
             bathrooms=1,
             max_guests=2,
+            price_per_night='120.00',
             status='published',
         )
-        self.bookings_url = '/api/bookings/'
+        self.bookings_url = '/api/v1/bookings/'
         self.check_in = date.today() + timedelta(days=5)
         self.check_out = date.today() + timedelta(days=8)
 
@@ -125,7 +126,7 @@ class BookingViewSetTests(APITestCase):
         self.client.force_authenticate(user=self.guest)
         response = self.client.get(self.bookings_url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        results = response.data.get('results', response.data)
+        results = response.data if isinstance(response.data, list) else response.data.get('results', [])
         self.assertEqual(len(results), 1)
         self.assertEqual(results[0]['guest'], self.guest.id)
 
