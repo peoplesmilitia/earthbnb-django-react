@@ -1,8 +1,27 @@
-// Imports needed: apiClient (default) from './client'
+import apiClient from './client'
 
-// Bookings API functions
+export async function createBooking(bookingData) {
+    const {
+        propertyId,
+        property,
+        checkInDate,
+        check_in_date,
+        checkOutDate,
+        check_out_date,
+        numGuests,
+        num_guests,
+    } = bookingData
 
-// TODO: Export an async function `createBooking({ propertyId, checkInDate, checkOutDate, numGuests })` that
-// sends a POST request to /bookings/ with the following JSON body:
-//   { property: propertyId, check_in_date: checkInDate, check_out_date: checkOutDate, num_guests: numGuests }
-// Return the raw response so the caller can check .ok and parse .json().
+    return apiClient('/bookings/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            property: propertyId ?? property,
+            check_in_date: checkInDate ?? check_in_date,
+            check_out_date: checkOutDate ?? check_out_date,
+            num_guests: numGuests ?? num_guests,
+        }),
+    })
+}
