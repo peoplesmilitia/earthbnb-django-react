@@ -9,9 +9,9 @@ function AddListingPage() {
   const { user } = useAuth()
   const showNotification = useNotification()
 
-	function handleSuccess(property) {
-    showNotification("${property.name}" was created successfully!, 'success')
-    navigate(/hosts/${user.id})
+  function handleSuccess(property) {
+    showNotification(`"${property.name}" was created successfully!`, 'success')
+    navigate(`/hosts/${user.id}`)
   }
 
   function handleError(error) {
