@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom'
-import MainLayout from '../components/layout/MainLayout'
 import DrawerLayout from '../components/layout/DrawerLayout'
 import HostStatsSection from '../components/host/HostStatsSection'
 import HostPropertyTable from '../components/host/HostPropertyTable'
@@ -9,23 +8,23 @@ import useHostProperties from '../hooks/useHostProperties'
 import usePropertySearchFilters from '../hooks/usePropertySearchFilters'
 
 const STATUS_TABS = [
-	{ label: 'All', value: '' },
-	{ label: 'Published', value: 'published' },
-	{ label: 'Draft', value: 'draft' },
-	{ label: 'Paused', value: 'paused' },
-	{ label: 'Archived', value: 'archived' },
+  { label: 'All', value: '' },
+  { label: 'Published', value: 'published' },
+  { label: 'Draft', value: 'draft' },
+  { label: 'Paused', value: 'paused' },
+  { label: 'Archived', value: 'archived' },
 ]
 
 function HostDetailsPage() {
-	const { host, isLoading, isError, error } = useHostDetails()
-	const { filters, updateFilters } = usePropertySearchFilters()
-	const { hasNext, hasPrevious } = useHostProperties()
+  const { host, isLoading, isError, error } = useHostDetails()
+  const { filters, updateFilters } = usePropertySearchFilters()
+  const { hasNext, hasPrevious } = useHostProperties()
 
-	const activeStatus = filters.status || ''
+  const activeStatus = filters.status || ''
 
-	function handleStatusChange(status) {
-		updateFilters({ status, page: 1 })
-	}
+  function handleStatusChange(status) {
+    updateFilters({ status, page: 1 })
+  }
 
   const sidebar = (
     <ul className="menu w-full">
@@ -42,27 +41,27 @@ function HostDetailsPage() {
     </ul>
   )
 
-	if (isLoading) {
-		return (
-			<div className="flex justify-center my-12">
-				<span className="loading loading-spinner loading-lg" />
-			</div>
-		)
-	}
-	
-	if (isError) {
-		return (
-			<div className="alert alert-error m-6">
-				<span>
-					{error?.message || 'Failed to load host details, try again later'}
-				</span>
-			</div>
-		)
-	}
+  if (isLoading) {
+    return (
+      <div className="flex justify-center my-12">
+        <span className="loading loading-spinner loading-lg" />
+      </div>
+    )
+  }
 
-	return (
-			<MainLayout sidebar={sidebar} title="MyListings">
-      <div className="space-y-6">
+  if (isError) {
+    return (
+      <div className="alert alert-error m-6">
+        <span>
+          {error?.message || 'Failed to load host details, try again later'}
+        </span>
+      </div>
+    )
+  }
+
+  return (
+    <DrawerLayout title="My Listings" sidebar={sidebar}>
+      <div className="p-6 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="avatar placeholder">
@@ -91,8 +90,8 @@ function HostDetailsPage() {
           </div>
         </div>
       </div>
-		</MainLayout>
-	)
+    </DrawerLayout>
+  )
 }
 
-export detail HostDetailsPage
+export default HostDetailsPage
