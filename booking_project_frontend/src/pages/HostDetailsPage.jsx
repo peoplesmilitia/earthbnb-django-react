@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import MainLayout from '../components/layout/MainLayout'
 import DrawerLayout from '../components/layout/DrawerLayout'
 import HostStatsSection from '../components/host/HostStatsSection'
 import HostPropertyTable from '../components/host/HostPropertyTable'
@@ -60,8 +61,8 @@ function HostDetailsPage() {
 	}
 
 	return (
-		    <DrawerLayout title="My Listings">
-      <div className="p-6 space-y-6">
+			<MainLayout sidebar={sidebar} title="MyListings">
+      <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="avatar placeholder">
@@ -90,7 +91,7 @@ function HostDetailsPage() {
           </div>
         </div>
       </div>
-    </DrawerLayout>
+		</MainLayout>
 	)
 }
 
