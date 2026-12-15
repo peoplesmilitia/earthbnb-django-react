@@ -21,9 +21,10 @@ from booking_app.serializers import (
 from core.permissions import IsHostUser, IsPropertyHost
 from booking_app.models import Booking, Property
 from booking_app.serializers import (
-	BookingSerializer,
-	CreateUpdatePropertySerializer,
+    BookingSerializer,
+    CreateUpdatePropertySerializer,
 )
+
 
 class PropertyViewSet(viewsets.ModelViewSet):
     queryset = (
@@ -111,19 +112,21 @@ class PropertyViewSet(viewsets.ModelViewSet):
             }
         )
 
+
 class BookingViewSet(
-	mixins.CreateModelMixin,
-	mixins.ListModelMixin,
-	viewsets.GenericViewSet,
+        mixins.CreateModelMixin,
+        mixins.ListModelMixin,
+        viewsets.GenericViewSet,
 ):
-	serializer_class = BookingSerializer
-	permission_classes = [IsAuthenticated]
-	
-	def get_queryset(self):
-		return (
-			Booking.objects.filter(guest=self.request.user)
-			.select_related("property", "guest")
-			.order_by("check_in_date")
-		)
-	def perform_create(self, serializer):
-		serializer.save(guest=self.request.user)
+    serializer_class = BookingSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return (
+            Booking.objects.filter(guest=self.request.user)
+            .select_related("property", "guest")
+            .order_by("check_in_date")
+        )
+
+    def perform_create(self, serializer):
+        serializer.save(guest=self.request.user)
