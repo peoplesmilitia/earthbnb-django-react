@@ -1,1 +1,6 @@
-// Implement this.
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { AuthProvider } from './contexts/AuthContext'
+import { NotificationProvider } from './contexts/NotificationContext'
+import { PropertySearchFiltersProvider } from './contexts/PropertySearchFiltersContext'
+import ProtectedRoute from './components/auth/ProtectedRoute'
+import HomePage from './pages/HomePage'
