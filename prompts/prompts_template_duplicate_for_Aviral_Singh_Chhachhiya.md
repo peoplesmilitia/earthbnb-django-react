@@ -107,3 +107,21 @@ Group your prompts by feature or functionality, and provide the specific prompts
 ### 9.2.2 - Wrap Application with Context Providers in App.jsx
 
 - "how do i wrap App.jsx in QueryClientProvider, NotificationProvider, and AuthProvider and resolve relative import paths in MainLayout.jsx?"
+
+### Part 10: Documentation, Testing, and Configuration
+
+### 10.1 - Create Comprehensive Documentation
+
+- "can you help me write a simple DOCUMENTATION.md for EarthBnB with the setup steps, env variables, api endpoints, and test commands?"
+
+### 10.2 - Code Quality and Testing
+
+- "how do i run coverage on the django tests and check flake8 formatting on the backend?"
+- "how do i set up vitest and react testing library in the frontend project?"
+- "how do i write tests for Navbar.jsx, BookingForm.jsx, and useAuth.js?"
+- "eslint is giving errors on the context files and test globals, how do i fix eslint.config.js?"
+
+### 10.3 - Environment Variables and Configuration
+
+- "how do i set up .env.example files for both backend and frontend and make sure git ignores the real .env files?"
+- "how do i set up media file serving in settings.py and urls.py for local dev?"
