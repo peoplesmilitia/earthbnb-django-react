@@ -1,4 +1,3 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AuthProvider } from './contexts/AuthContext'
 import { NotificationProvider } from './contexts/NotificationContext'
@@ -7,6 +6,9 @@ import ProtectedRoute from './components/auth/ProtectedRoute'
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
+import PropertyDetailsPage from './pages/PropertyDetailsPage'
+import HostDetailsPage from './pages/HostDetailsPage'
+import AddListingPage from './pages/AddListingPage'
 
 const queryClient = new QueryClient()
 
@@ -25,7 +27,7 @@ function App() {
                   path="/properties/:id"
                   element={
                     <ProtectedRoute>
-                      <div className="p-6">Property Details Page</div>
+                      <PropertyDetailsPage />
                     </ProtectedRoute>
                   }
                 />
@@ -33,7 +35,7 @@ function App() {
                   path="/hosts/:id"
                   element={
                     <ProtectedRoute requiredRole="host">
-                      <div className="p-6">Host Details Page</div>
+                      <HostDetailsPage />
                     </ProtectedRoute>
                   }
                 />
@@ -41,7 +43,7 @@ function App() {
                   path="/listings/add"
                   element={
                     <ProtectedRoute requiredRole="host">
-                      <div className="p-6">Add Listing Page</div>
+                      <AddListingPage />
                     </ProtectedRoute>
                   }
                 />
