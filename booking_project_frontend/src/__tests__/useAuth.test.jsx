@@ -21,11 +21,7 @@ describe('useAuth', () => {
   })
 
   test('throws an error when used outside AuthProvider', () => {
-    const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
-
     expect(() => renderHook(() => useAuth())).toThrow('useAuth must be used within an AuthProvider')
-
-    spy.mockRestore()
   })
 
   test('logs in user, persists tokens and profile, and clears state on logout', async () => {
