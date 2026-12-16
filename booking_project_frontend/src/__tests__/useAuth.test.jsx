@@ -1,8 +1,8 @@
-import { renderHook, act } from '@testing-library/react'
-import { describe, expect, it, vi, beforeEach } from 'vitest'
+import { act, renderHook } from '@testing-library/react'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
+import * as authApi from '../api/auth'
 import { AuthProvider } from '../contexts/AuthContext'
 import useAuth from '../hooks/useAuth'
-import * as authApi from '../api/auth'
 
 vi.mock('../api/auth', () => ({
   loginUser: vi.fn(),
@@ -10,19 +10,25 @@ vi.mock('../api/auth', () => ({
   refreshToken: vi.fn(),
 }))
 
+function wrapper({ children }) {
+  return <AuthProvider>{children}</AuthProvider>
+}
+
 describe('useAuth', () => {
   beforeEach(() => {
-    vi.clearAllMocks()
+    vi.resetAllMocks()
     localStorage.clear()
   })
 
-  it('throws an error when used outside AuthProvider', () => {
+  test('throws an error when used outside AuthProvider', () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
+
     expect(() => renderHook(() => useAuth())).toThrow('useAuth must be used within an AuthProvider')
+
     spy.mockRestore()
   })
 
-  it('logs in user, persists tokens and profile, and clears state on logout', async () => {
+  test('logs in user, persists tokens and profile, and clears state on logout', async () => {
     authApi.loginUser.mockResolvedValue({
       ok: true,
       json: async () => ({ access: 'access-123', refresh: 'refresh-456' }),
@@ -32,9 +38,7 @@ describe('useAuth', () => {
       json: async () => ({ id: 5, username: 'sam', role: 'host' }),
     })
 
-    const wrapper = ({ children }) => <AuthProvider>{children}</AuthProvider>
     const { result } = renderHook(() => useAuth(), { wrapper })
-
     expect(result.current.user).toBeNull()
 
     await act(async () => {

@@ -1,63 +1,57 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it, vi, beforeEach } from 'vitest'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 import Navbar from '../components/layout/Navbar'
 import useAuth from '../hooks/useAuth'
 
 vi.mock('../hooks/useAuth')
 
+function renderNavbar() {
+  return render(
+    <MemoryRouter>
+      <Navbar />
+    </MemoryRouter>
+  )
+}
+
 describe('Navbar', () => {
   const mockLogout = vi.fn()
 
   beforeEach(() => {
-    vi.clearAllMocks()
+    vi.resetAllMocks()
   })
 
-  it('renders Sign In link when user is not authenticated', () => {
+  test('renders Sign In link when user is not authenticated', () => {
     useAuth.mockReturnValue({ user: null, logout: mockLogout })
-
-    render(
-      <MemoryRouter>
-        <Navbar />
-      </MemoryRouter>
-    )
+    renderNavbar()
 
     expect(screen.getByText('EarthBnB')).toBeInTheDocument()
+
     const signInLink = screen.getByRole('link', { name: /sign in/i })
     expect(signInLink).toBeInTheDocument()
     expect(signInLink).toHaveAttribute('href', '/login')
   })
 
-  it('renders user menu without host link for a regular guest user', () => {
+  test('renders user menu without host link for a regular guest user', () => {
     useAuth.mockReturnValue({
       user: { id: 12, username: 'alex', role: 'guest' },
       logout: mockLogout,
     })
-
-    render(
-      <MemoryRouter>
-        <Navbar />
-      </MemoryRouter>
-    )
+    renderNavbar()
 
     expect(screen.getByRole('button', { name: /user menu/i })).toBeInTheDocument()
     expect(screen.getByText('alex')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /my host profile/i })).not.toBeInTheDocument()
   })
 
-  it('renders My Host Profile link for a host user and calls logout on Sign out', async () => {
+  test('renders My Host Profile link for a host user and calls logout on Sign out', async () => {
     const user = userEvent.setup()
     useAuth.mockReturnValue({
       user: { id: 7, username: 'jordan', role: 'host' },
       logout: mockLogout,
     })
-
-    render(
-      <MemoryRouter>
-        <Navbar />
-      </MemoryRouter>
-    )
+    renderNavbar()
 
     const hostLink = screen.getByRole('link', { name: /my host profile/i })
     expect(hostLink).toBeInTheDocument()
