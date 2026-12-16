@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import useProperties from '../../hooks/useProperties'
+import useAuth from '../../hooks/useAuth'
 
 const PROPERTY_TYPES = [
   { value: 'apartment', label: 'Apartment' },
@@ -32,7 +34,9 @@ const EMPTY_FORM = {
   status: 'draft',
 }
 
-function AddListingForm({ onSuccess, onError }) {
+function AddListingForm() {
+  const navigate = useNavigate()
+  const { user } = useAuth()
   const { submitCreateProperty } = useProperties()
   const { mutate, isPending, error } = submitCreateProperty
   const [form, setForm] = useState(EMPTY_FORM)
@@ -50,7 +54,7 @@ function AddListingForm({ onSuccess, onError }) {
         bathrooms: Number(form.bathrooms),
         max_guests: Number(form.max_guests),
       },
-      { onSuccess, onError }
+      { onSuccess: () => navigate(`/hosts/${user.id}`) }
     )
   }
 
