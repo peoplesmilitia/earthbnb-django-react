@@ -2,12 +2,6 @@
 
 ## Tools Used
 
-- List the AI tools you used here, for example:
-  - ChatGPT
-  - GitHub Copilot
-  - Claude Code
-  - etc.
-
 - Gemini
 
 ## Prompts Used
@@ -42,3 +36,74 @@ Group your prompts by feature or functionality, and provide the specific prompts
 - "whats the cleanest way to write the register view and the me view in core/views.py using drf?"
 - "how do i hook up the register, login, refresh, and me routes in core/urls.py and link them to v1/auth/ in the main urls.py?"
 - "how do i validate role and email in UserSerializer so users cant register as admin or use duplicate emails?"
+
+### Part 4: Testing
+
+### 4.4 Create Tests for Authentication
+
+- "where should test_auth.py go in the project structure so manage.py test discovers it automatically?"
+- "how do i write drf APITestCase tests for user registration, duplicate username/email validation, jwt login, token refresh, and the /me/ endpoint?"
+
+### Part 5: Frontend Setup, API Client, and Authentication
+
+### 5.1 - Initialize react dependencies and vite env config
+
+- "how do i initialize the react vite project, install react-router-dom, tanstack query, and daisyui, and set up the folder structure?"
+- "where and how can i set up the backend api url, do i create new files if so where?"
+
+### 5.2.1 - Implement Base API Client with 401 Refresh Bridge
+
+- "how do i set up apiClient in src/api/client.js to attach the jwt token and refresh it on 401?"
+- "how do i stop apiClient from sending multiple refresh requests at the same time?"
+
+### 5.2.2, 5.3.1, 5.4.1 - Create auth api context and hook
+
+- "how do i write registerUser, loginUser, refreshToken, and fetchMe in src/api/auth.js?"
+- "how do i create AuthContext to save user info and tokens in localStorage?"
+- "how do i connect AuthContext refresh and logout to apiClient?"
+- "how do i make a useAuth hook for AuthContext?"
+
+### 5.3.3, 5.4.3 - Create Toast Notification Context and Hook
+
+- "how do i make a toast notification context in react that auto-hides after 3.5 seconds using daisyui?"
+- "how do i write the useNotification hook to trigger notifications from any component?"
+
+### Part 6: Frontend Layout and Navigation
+
+### 6.1.1 - Create Navbar Component
+
+- "how do i build Navbar.jsx with daisyui so it shows a Sign In button when logged out and a user initial avatar dropdown when logged in?"
+- "how do i show the My Host Profile link to /hosts/:id only when user.role === 'host' and hook up the Sign out button?"
+
+### 6.1.3 - Create MainLayout Component
+
+- "how do i write MainLayout.jsx so it always renders Navbar and optionally wraps children in DrawerLayout?"
+
+### 6.2.1 - Create ProtectedRoute Component
+
+- "how do i build ProtectedRoute.jsx to redirect unauthenticated users to /login while preserving the return url in location state?"
+- "how do i add optional requiredRole checking to ProtectedRoute.jsx so users without the right role see an unauthorized message?"
+
+### Part 8: Frontend Components - Host Management
+
+### 8.1.1 - Create HostStatsCard Component
+
+- "how do i build HostStatsCard.jsx using daisyui stat classes with a green color scheme for title, formatted value, and description?"
+
+### Part 9: Frontend Pages and Routing
+
+### 9.1.2 - Create LoginPage Component
+
+- "how do i build LoginPage.jsx with daisyui form inputs, useAuth login handling, error alerts, and post-login redirect to location.state.from?"
+
+### 9.1.3 - Create RegisterPage Component
+
+- "how do i create RegisterPage.jsx with username, email, password, and guest/host role selection calling registerUser and redirecting to /login?"
+
+### 9.2.1 - Configure Application Routes in App.jsx
+
+- "how do i set up react router routes in App.jsx with ProtectedRoute guards for /properties/:id, /hosts/:id, and /listings/add?"
+
+### 9.2.2 - Wrap Application with Context Providers in App.jsx
+
+- "how do i wrap App.jsx in QueryClientProvider, NotificationProvider, and AuthProvider and resolve relative import paths in MainLayout.jsx?"
