@@ -1,5 +1,15 @@
 import apiClient from './client'
 
+export async function getMyBookings() {
+    return apiClient('/bookings/')
+}
+
+export async function cancelBooking(bookingId) {
+    return apiClient(`/bookings/${bookingId}/cancel/`, {
+        method: 'POST',
+    })
+}
+
 export async function createBooking(bookingData) {
     const {
         propertyId,

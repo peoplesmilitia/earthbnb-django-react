@@ -107,3 +107,11 @@ Group your prompts by feature or functionality, and provide the specific prompts
 ### 9.2.2 - Wrap Application with Context Providers in App.jsx
 
 - "how do i wrap App.jsx in QueryClientProvider, NotificationProvider, and AuthProvider and resolve relative import paths in MainLayout.jsx?"
+
+### Part 10: Bonus Features
+
+### My Bookings & Reservation Cancellation
+
+- "how do i extend BookingSerializer with property_city and property_country and add a cancel action to BookingViewSet in drf?"
+- "how do i write useMyBookings and useCancelBooking hooks with tanstack query so cancelling a booking updates the ui and host stats immediately?"
+- "how do i build MyBookingsPage.jsx with daisyui to separate upcoming bookings from past and cancelled bookings and add the /my-bookings route to Navbar.jsx and App.jsx?"

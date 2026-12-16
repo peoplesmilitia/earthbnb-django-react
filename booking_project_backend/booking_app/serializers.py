@@ -92,8 +92,9 @@ class CreateUpdatePropertySerializer(serializers.ModelSerializer):
 
 class BookingSerializer(serializers.ModelSerializer):
     property_name = serializers.CharField(source="property.name", read_only=True)
+    property_city = serializers.CharField(source="property.city", read_only=True)
+    property_country = serializers.CharField(source="property.country", read_only=True)
     guest_name = serializers.CharField(source="guest.username", read_only=True)
-    # total_price is a computed @property on the model, not a database column.
     total_price = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
 
     class Meta:
@@ -102,6 +103,8 @@ class BookingSerializer(serializers.ModelSerializer):
             "id",
             "property",
             "property_name",
+            "property_city",
+            "property_country",
             "guest",
             "guest_name",
             "check_in_date",
@@ -115,26 +118,18 @@ class BookingSerializer(serializers.ModelSerializer):
         read_only_fields = ("status", "guest", "created_at", "updated_at")
 
     def validate(self, attrs):
-        # On a partial update, fall back to the values already on the booking.
-        def current(field):
-            if field in attrs:
-                return attrs[field]
-            return getattr(self.instance, field, None)
-
-        prop = current("property")
-        check_in = current("check_in_date")
-        check_out = current("check_out_date")
-        num_guests = current("num_guests")
+        prop = attrs.get("property", getattr(self.instance, "property", None))
+        check_in = attrs.get("check_in_date", getattr(self.instance, "check_in_date", None))
+        check_out = attrs.get("check_out_date", getattr(self.instance, "check_out_date", None))
+        num_guests = attrs.get("num_guests", getattr(self.instance, "num_guests", None))
         user = self.context["request"].user
 
         if check_in >= check_out:
             raise serializers.ValidationError("Check-in must be before check-out.")
         if check_in < date.today():
             raise serializers.ValidationError("Check-in cannot be in the past.")
-
         if num_guests > prop.max_guests:
             raise serializers.ValidationError("Too many guests for this property.")
-
         if prop.status != Property.STATUS_PUBLISHED:
             raise serializers.ValidationError("This property is not available.")
         if prop.host_id == user.pk:

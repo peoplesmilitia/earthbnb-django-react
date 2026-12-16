@@ -21,6 +21,7 @@ export function useCreateBooking() {
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: ['properties'] })
 			queryClient.invalidateQueries({ queryKey: ['host-stats'] })
+			queryClient.invalidateQueries({ queryKey: ['my-bookings'] })
 			showNotification('Booking confirmed!', 'success')
 		},
 		onError: (error) => {
