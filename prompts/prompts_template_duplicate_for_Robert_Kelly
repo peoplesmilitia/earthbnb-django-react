@@ -2,14 +2,16 @@
 
 ## Tools Used
 
-- Gemini
+- Claude
 
 ## Prompts Used
 1. find the remote url for this repo
 2. find addlistingform
 3. Fix all merge conflicts
 4. find AddListingPage
-5. Make a list of prompts that I used (I need to cite the prompts)
+5. Write the tests for my sample backend endpoint using unittest
+6. Make a list of prompts that I used (I need to cite the prompts)
+
 
 Group your prompts by feature or functionality, and provide the specific prompts you used for each. For example:
 
