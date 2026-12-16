@@ -13,6 +13,10 @@ let _refreshPromise = null  // deduplicates concurrent 401 refresh attempts
 
 // TODO: Export a function `setAuthCallbacks({ onTokenRefresh, onLogout })` that stores
 // the two callbacks in the module-level variables above so apiClient can call them.
+export function setAuthCallbacks({ onTokenRefresh, onLogout }) {
+  _onTokenRefresh = onTokenRefresh
+  _onLogout = onLogout
+}
 
 // TODO: Export a default async function `apiClient(endpoint, options = {})` that:
 //   1. Builds the full URL: BASE_URL + endpoint
@@ -27,3 +31,54 @@ let _refreshPromise = null  // deduplicates concurrent 401 refresh attempts
 //        c. Retry the original fetch with the new token in the Authorization header
 //        d. If the refresh throws, call _onLogout?.() to clear auth state
 //   5. Return the (possibly retried) response
+export default async function apiClient(endpoint, options = {}) {
+  const { _skipAuthRefresh, ...fetchOptions } = options
+  const url = `${BASE_URL}${endpoint}`
+  const token = localStorage.getItem('earthbnb_access')
+
+  const headers = new Headers(fetchOptions.headers)
+  if (token) {
+    headers.set('Authorization', `Bearer ${token}`)
+  }
+
+  let response = await fetch(url, {
+    ...fetchOptions,
+    headers,
+  })
+
+  const isAuthEndpoint =
+    endpoint.includes('/auth/token/refresh') ||
+    endpoint.includes('/auth/login')
+
+  if (
+    response.status === 401 &&
+    _onTokenRefresh &&
+    token &&
+    !_skipAuthRefresh &&
+    !isAuthEndpoint
+  ) {
+    let newToken
+    try {
+      if (!_refreshPromise) {
+        _refreshPromise = _onTokenRefresh().finally(() => {
+          _refreshPromise = null
+        })
+      }
+
+      newToken = await _refreshPromise
+    } catch (error) {
+      _onLogout?.()
+      throw error
+    }
+
+    const retryHeaders = new Headers(fetchOptions.headers)
+    retryHeaders.set('Authorization', `Bearer ${newToken}`)
+
+    response = await fetch(url, {
+      ...fetchOptions,
+      headers: retryHeaders,
+    })
+  }
+
+  return response
+}
