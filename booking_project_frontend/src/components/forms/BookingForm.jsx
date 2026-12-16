@@ -6,13 +6,10 @@ function BookingForm({ property }) {
   const { filters } = usePropertySearchFilters()
   const { mutate, isPending, isSuccess, error, reset } = useCreateBooking()
 
-  // Pre-populate from the search filters
   const [checkInDate, setCheckInDate] = useState(filters.check_in_date)
   const [checkOutDate, setCheckOutDate] = useState(filters.check_out_date)
   const [numGuests, setNumGuests] = useState(filters.guests || 1)
 
-  // Date inputs give 'YYYY-MM-DD' strings, which parse as midnight UTC,
-  // so the difference is always a whole number of days.
   const nights = checkInDate && checkOutDate
     ? Math.max(0, (new Date(checkOutDate) - new Date(checkInDate)) / (1000 * 60 * 60 * 24))
     : 0
@@ -21,14 +18,12 @@ function BookingForm({ property }) {
   function handleChange(setter) {
     return (e) => {
       setter(e.target.value)
-      // Clear the old success/error message once the user edits the form
       reset()
     }
   }
 
   function handleSubmit(e) {
     e.preventDefault()
-    // useCreateBooking shows the success and error toasts
     mutate({
       propertyId: property.id,
       checkInDate,
@@ -38,35 +33,39 @@ function BookingForm({ property }) {
   }
 
   return (
-    <div className="card bg-base-100 shadow-md w-full">
+    <div className="card bg-base-100 border border-base-200 shadow-md w-full">
       <div className="card-body gap-4">
-        <p className="text-2xl font-bold">
-          ${property.price_per_night}
-          <span className="text-sm font-normal text-base-content/60"> / night</span>
-        </p>
+        <div className="flex items-baseline justify-between border-b border-base-200 pb-4">
+          <span className="text-2xl font-bold text-green-600">
+            ${Number(property.price_per_night).toFixed(0)}
+          </span>
+          <span className="text-xs font-medium text-base-content/50">/ night</span>
+        </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           {isSuccess && (
-            <div className="alert alert-success">
+            <div className="alert alert-success text-sm">
               <span>Your booking was created!</span>
             </div>
           )}
 
           {error && (
-            <div className="alert alert-error">
+            <div className="alert alert-error text-sm">
               <span>{error.message}</span>
             </div>
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="form-control">
-              <label className="label" htmlFor="booking-check-in">
-                <span className="label-text">Check-in</span>
+              <label className="label py-1" htmlFor="booking-check-in">
+                <span className="label-text text-xs font-semibold uppercase tracking-wide text-base-content/60">
+                  Check-in
+                </span>
               </label>
               <input
                 id="booking-check-in"
                 type="date"
-                className="input input-bordered w-full"
+                className="input input-bordered input-sm w-full"
                 value={checkInDate}
                 onChange={handleChange(setCheckInDate)}
                 required
@@ -74,13 +73,15 @@ function BookingForm({ property }) {
             </div>
 
             <div className="form-control">
-              <label className="label" htmlFor="booking-check-out">
-                <span className="label-text">Check-out</span>
+              <label className="label py-1" htmlFor="booking-check-out">
+                <span className="label-text text-xs font-semibold uppercase tracking-wide text-base-content/60">
+                  Check-out
+                </span>
               </label>
               <input
                 id="booking-check-out"
                 type="date"
-                className="input input-bordered w-full"
+                className="input input-bordered input-sm w-full"
                 value={checkOutDate}
                 min={checkInDate}
                 onChange={handleChange(setCheckOutDate)}
@@ -90,13 +91,15 @@ function BookingForm({ property }) {
           </div>
 
           <div className="form-control">
-            <label className="label" htmlFor="booking-guests">
-              <span className="label-text">Guests</span>
+            <label className="label py-1" htmlFor="booking-guests">
+              <span className="label-text text-xs font-semibold uppercase tracking-wide text-base-content/60">
+                Guests
+              </span>
             </label>
             <input
               id="booking-guests"
               type="number"
-              className="input input-bordered w-full"
+              className="input input-bordered input-sm w-full"
               min={1}
               max={property.max_guests}
               value={numGuests}
@@ -105,16 +108,27 @@ function BookingForm({ property }) {
             />
           </div>
 
-          {nights > 0 && (
-            <div className="flex justify-between border-t border-base-300 pt-4">
-              <span className="text-base-content/60">
-                ${property.price_per_night} x {nights} night{nights === 1 ? '' : 's'}
+          <div className="form-control">
+            <div className="flex justify-between items-center py-1">
+              <span className="text-xs font-semibold uppercase tracking-wide text-base-content/60">
+                Total Price
               </span>
-              <span className="font-semibold">${totalPrice.toFixed(2)}</span>
+              {nights > 0 && (
+                <span className="text-xs text-base-content/50">
+                  ${Number(property.price_per_night).toFixed(0)} × {nights} night{nights === 1 ? '' : 's'}
+                </span>
+              )}
             </div>
-          )}
+            <div className="bg-base-200/70 border border-base-300 rounded-lg px-3 py-2 text-sm font-semibold text-base-content/80">
+              {nights > 0 ? `$${totalPrice.toFixed(2)}` : '—'}
+            </div>
+          </div>
 
-          <button type="submit" className="btn btn-primary w-full mt-2" disabled={isPending || nights === 0}>
+          <button
+            type="submit"
+            className="btn bg-green-600 hover:bg-green-700 text-white border-none w-full mt-1"
+            disabled={isPending || nights === 0}
+          >
             {isPending ? <span className="loading loading-spinner loading-sm" /> : 'Reserve'}
           </button>
         </form>

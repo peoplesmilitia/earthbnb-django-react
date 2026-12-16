@@ -33,21 +33,8 @@ export default function PropertyDetailsPage() {
 
   return (
     <MainLayout>
-      <div className="max-w-6xl mx-auto p-4 md:p-6 flex flex-col gap-6">
-        <div>
-          <h1 className="text-3xl font-bold">{property.name}</h1>
-          <p className="text-gray-500">
-            {property.city}, {property.country} ·{' '}
-            <span className="capitalize">{property.property_type}</span>
-            {property.average_rating != null && (
-              <span className="text-green-600 font-semibold ml-2">
-                ★ {Number(property.average_rating).toFixed(1)}
-              </span>
-            )}
-          </p>
-        </div>
-
-        {photos.length > 0 ? (
+      <div className="max-w-5xl mx-auto p-4 md:p-6 flex flex-col gap-6">
+        {photos.length > 0 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {photos.map((photo) => (
               <img
@@ -58,41 +45,58 @@ export default function PropertyDetailsPage() {
               />
             ))}
           </div>
-        ) : (
-          <div className="h-56 flex items-center justify-center bg-base-200 rounded-box text-gray-500">
-            No photos available
-          </div>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
           <div className="lg:col-span-2 flex flex-col gap-6">
-            <div className="flex flex-wrap gap-4 text-sm">
-              <span>{property.bedrooms} bedrooms</span>
-              <span>{property.bathrooms} bathrooms</span>
-              <span>Up to {property.max_guests} guests</span>
+            <div>
+              <h1 className="text-3xl font-bold">{property.name}</h1>
+              <p className="text-base-content/60 mt-1">
+                {property.city}, {property.country}
+              </p>
+              <div className="flex flex-wrap items-center gap-3 text-sm text-base-content/70 mt-3">
+                <span className="px-2.5 py-0.5 border border-base-300 rounded-md capitalize text-base-content">
+                  {property.property_type}
+                </span>
+                <span>{property.bedrooms} beds</span>
+                <span>{Number(property.bathrooms).toFixed(1)} baths</span>
+                {property.average_rating != null && (
+                  <span className="text-green-600 font-semibold">
+                    ★ {Number(property.average_rating).toFixed(1)}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 py-5 border-y border-base-200">
+              <div className="bg-green-600 text-white w-11 h-11 rounded-full flex items-center justify-center font-semibold">
+                {hostName.charAt(0).toUpperCase()}
+              </div>
+              <span className="font-semibold">Hosted by {hostName}</span>
+            </div>
+
+            <div className="pb-5 border-b border-base-200">
+              <h2 className="text-base font-bold text-green-600 mb-2">About this listing</h2>
+              <p className="whitespace-pre-line text-base-content/80 text-sm leading-relaxed">
+                {property.description}
+              </p>
             </div>
 
             <div>
-              <h2 className="text-xl font-semibold mb-1">Hosted by {hostName}</h2>
-            </div>
-
-            <div>
-              <h2 className="text-xl font-semibold mb-2">About this place</h2>
-              <p className="whitespace-pre-line">{property.description}</p>
-            </div>
-
-            <div>
-              <h2 className="text-xl font-semibold mb-2">Amenities</h2>
+              <h2 className="text-base font-bold text-green-600 mb-3">Amenities</h2>
               {amenities.length > 0 ? (
-                <ul className="flex flex-wrap gap-2">
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {amenities.map((amenity) => (
-                    <li key={amenity.id ?? amenity} className="badge badge-outline">
-                      {amenity.name ?? amenity}
+                    <li key={amenity.id ?? amenity} className="flex items-center gap-2 text-sm text-base-content/80">
+                      <span className="w-4 h-4 rounded-full bg-green-200 text-green-700 flex items-center justify-center text-xs font-bold">
+                        ✓
+                      </span>
+                      <span>{amenity.name ?? amenity}</span>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-gray-500">No amenities listed.</p>
+                <p className="text-base-content/60 text-sm">No amenities listed.</p>
               )}
             </div>
           </div>

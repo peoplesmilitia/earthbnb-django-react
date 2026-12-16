@@ -5,7 +5,7 @@ function Navbar() {
   const { user, logout } = useAuth()
 
   return (
-    <div className="navbar bg-base-100 shadow-sm">
+    <div className="navbar bg-base-100 border-b border-base-200 px-6">
       <div className="flex-1">
         <Link to="/" className="text-xl font-bold text-green-600">
           EarthBnB
@@ -25,7 +25,7 @@ function Navbar() {
               aria-label="User menu"
               className="btn btn-ghost btn-circle avatar placeholder"
             >
-              <div className="bg-neutral text-neutral-content w-10 rounded-full">
+              <div className="bg-green-600 text-white w-10 rounded-full flex items-center justify-center">
                 <span className="text-sm font-semibold uppercase">
                   {user.username?.charAt(0) || 'U'}
                 </span>
