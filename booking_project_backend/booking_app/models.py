@@ -22,12 +22,22 @@ class Property(models.Model):
     TYPE_CONDO = "condo"
     TYPE_CABIN = "cabin"
     TYPE_VILLA = "villa"
+    TYPE_TOWNHOUSE = "townhouse"
+    TYPE_COTTAGE = "cottage"
+    TYPE_STUDIO = "studio"
+    TYPE_ROOM = "room"
+    TYPE_OTHER = "other"
     TYPE_CHOICES = [
         (TYPE_APARTMENT, "Apartment"),
         (TYPE_HOUSE, "House"),
         (TYPE_CONDO, "Condo"),
         (TYPE_CABIN, "Cabin"),
         (TYPE_VILLA, "Villa"),
+        (TYPE_TOWNHOUSE, "Townhouse"),
+        (TYPE_COTTAGE, "Cottage"),
+        (TYPE_STUDIO, "Studio"),
+        (TYPE_ROOM, "Room"),
+        (TYPE_OTHER, "Other"),
     ]
 
     STATUS_PUBLISHED = "published"
