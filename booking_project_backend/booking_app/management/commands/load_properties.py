@@ -48,6 +48,7 @@ class Command(BaseCommand):
             raise CommandError(f"File '{options['csv_file']}' not found.")
 
         created_count = 0
+        updated_count = 0
         skipped_count = 0
 
         # 3. Inside a transaction.atomic() block, iterate rows with csv.DictReader.
@@ -84,12 +85,27 @@ class Command(BaseCommand):
                         if name:
                             amenity, _ = Amenity.objects.get_or_create(name=name)
                             PropertyAmenity.objects.get_or_create(property=prop, amenity=amenity)
+                elif self.fill_missing_coordinates(prop, row):
+                    updated_count += 1
                 else:
                     skipped_count += 1
 
         # 4. Print a success summary with the count of created vs. skipped properties.
         self.stdout.write(
             self.style.SUCCESS(
-                f"Created {created_count} properties, skipped {skipped_count}."
+                f"Created {created_count} properties, added coordinates to {updated_count}, "
+                f"skipped {skipped_count}."
             )
         )
+
+    def fill_missing_coordinates(self, prop, row):
+        latitude = parse_coordinate(row.get("latitude"))
+        longitude = parse_coordinate(row.get("longitude"))
+        if latitude is None or longitude is None:
+            return False
+        if prop.latitude is not None or prop.longitude is not None:
+            return False
+        prop.latitude = latitude
+        prop.longitude = longitude
+        prop.save(update_fields=["latitude", "longitude", "updated_at"])
+        return True
