@@ -67,9 +67,3 @@ Used Claude Code to check the project before submitting, then tested the site in
 - "fix the issues from the review like booking cancel, property types and flake8"
 - "add a 404 page and fix the button colours"
 - "split the changes into separate PRs"
-
-
-
-- "review my teammate's PR and give me feedback i can send on discord"
-- "give me a quick standup for today"
-- "what did i work on since the last standup"
