@@ -109,6 +109,9 @@ class BookingSerializer(serializers.ModelSerializer):
     property_city = serializers.CharField(source="property.city", read_only=True)
     property_country = serializers.CharField(source="property.country", read_only=True)
     guest_name = serializers.CharField(source="guest.username", read_only=True)
+    nightly_rate = serializers.DecimalField(max_digits=8, decimal_places=2, read_only=True)
+    num_nights = serializers.IntegerField(read_only=True)
+    subtotal = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
     total_price = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
 
     class Meta:
@@ -124,6 +127,9 @@ class BookingSerializer(serializers.ModelSerializer):
             "check_in_date",
             "check_out_date",
             "num_guests",
+            "nightly_rate",
+            "num_nights",
+            "subtotal",
             "total_price",
             "status",
             "created_at",
