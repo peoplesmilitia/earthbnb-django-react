@@ -10,6 +10,7 @@ import RegisterPage from './pages/RegisterPage'
 import PropertyDetailsPage from './pages/PropertyDetailsPage'
 import HostDetailsPage from './pages/HostDetailsPage'
 import AddListingPage from './pages/AddListingPage'
+import EditPropertyPage from './pages/EditPropertyPage'
 import MyBookingsPage from './pages/MyBookingsPage'
 import FavoritesPage from './pages/FavoritesPage'
 
@@ -63,6 +64,14 @@ function App() {
                   element={
                     <ProtectedRoute requiredRole="host">
                       <AddListingPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/listings/:id/edit"
+                  element={
+                    <ProtectedRoute requiredRole="host">
+                      <EditPropertyPage />
                     </ProtectedRoute>
                   }
                 />

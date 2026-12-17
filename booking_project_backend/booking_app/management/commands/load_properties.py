@@ -10,6 +10,12 @@ from booking_app.models import Amenity, Property, PropertyAmenity
 User = get_user_model()
 
 
+def parse_coordinate(value):
+    if value is None or not value.strip():
+        return None
+    return Decimal(value.strip())
+
+
 class Command(BaseCommand):
     help = "Load properties from a CSV file into the database"
 
@@ -64,6 +70,8 @@ class Command(BaseCommand):
                         "bathrooms": int(float(row["bathrooms"])),
                         "max_guests": int(row["max_guests"]),
                         "price_per_night": Decimal(row["price_per_night"]),
+                        "latitude": parse_coordinate(row.get("latitude")),
+                        "longitude": parse_coordinate(row.get("longitude")),
                         "status": row["status"],
                         "host": host,
                     },

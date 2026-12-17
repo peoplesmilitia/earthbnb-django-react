@@ -1,6 +1,11 @@
+import os
+import tempfile
+from io import StringIO
 from datetime import date
+from decimal import Decimal
 
 from django.contrib.auth import get_user_model
+from django.core.management import call_command
 from rest_framework.test import APITestCase
 
 from booking_app.models import Amenity, Booking, Property, PropertyAmenity
@@ -385,6 +390,49 @@ class PropertyViewSetTestCase(APITestCase):
 
         self.assertEqual(response.status_code, 401)
 
+    def test_retrieve_returns_latitude_and_longitude(self):
+        self.condo.latitude = Decimal('53.546100')
+        self.condo.longitude = Decimal('-113.493800')
+        self.condo.save()
+
+        response = self.client.get(f'/api/v1/properties/{self.condo.id}/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['latitude'], '53.546100')
+        self.assertEqual(response.data['longitude'], '-113.493800')
+
+    def test_list_returns_null_coordinates_when_missing(self):
+        response = self.client.get('/api/v1/properties/', {'city': 'Jasper'})
+
+        result = response.data['results'][0]
+        self.assertIsNone(result['latitude'])
+        self.assertIsNone(result['longitude'])
+
+    def test_owner_can_update_coordinates(self):
+        self.client.force_authenticate(user=self.host)
+        response = self.client.patch(
+            f'/api/v1/properties/{self.condo.id}/',
+            {'latitude': '53.546100', 'longitude': '-113.493800'},
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.condo.refresh_from_db()
+        self.assertEqual(self.condo.latitude, Decimal('53.546100'))
+        self.assertEqual(self.condo.longitude, Decimal('-113.493800'))
+
+    def test_update_rejects_out_of_range_coordinates(self):
+        self.client.force_authenticate(user=self.host)
+        response = self.client.patch(
+            f'/api/v1/properties/{self.condo.id}/',
+            {'latitude': '95.000000', 'longitude': '-190.000000'},
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('latitude', response.data)
+        self.assertIn('longitude', response.data)
+
     def test_model_str_methods(self):
         link = PropertyAmenity.objects.get(property=self.condo, amenity=self.wifi)
 
@@ -447,3 +495,46 @@ class PropertyAvailabilityFilterTestCase(APITestCase):
         response = self.client.get('/api/v1/properties/', {'check_in_date': '2027-01-12'})
 
         self.assertEqual(response.data['count'], 2)
+
+
+class LoadPropertiesCoordinatesTestCase(APITestCase):
+    HEADER = (
+        'id,title,description,property_type,address,city,country,'
+        'bedrooms,bathrooms,max_guests,price_per_night,status,amenities'
+    )
+
+    def setUp(self):
+        self.host = User.objects.create_user(
+            username='host', password='testpass123', role='host'
+        )
+
+    def load(self, content):
+        handle, path = tempfile.mkstemp(suffix='.csv')
+        with os.fdopen(handle, 'w', encoding='utf-8', newline='') as csv_file:
+            csv_file.write(content)
+        try:
+            call_command('load_properties', path, host='host', stdout=StringIO())
+        finally:
+            os.remove(path)
+
+    def test_loads_latitude_and_longitude_when_present(self):
+        self.load(
+            f'{self.HEADER},latitude,longitude\n'
+            '1,Mapped Loft,Nice.,apartment,1 Main St,Edmonton,Canada,'
+            '1,1.0,2,90.00,published,Wi-Fi,53.546100,-113.493800\n'
+        )
+
+        prop = Property.objects.get(name='Mapped Loft')
+        self.assertEqual(prop.latitude, Decimal('53.546100'))
+        self.assertEqual(prop.longitude, Decimal('-113.493800'))
+
+    def test_coordinates_are_optional(self):
+        self.load(
+            f'{self.HEADER}\n'
+            '1,Plain Loft,Nice.,apartment,1 Main St,Edmonton,Canada,'
+            '1,1.0,2,90.00,published,Wi-Fi\n'
+        )
+
+        prop = Property.objects.get(name='Plain Loft')
+        self.assertIsNone(prop.latitude)
+        self.assertIsNone(prop.longitude)
