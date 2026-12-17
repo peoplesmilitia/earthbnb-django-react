@@ -123,3 +123,18 @@
 
 - "how do i set up .env.example files for both backend and frontend and make sure git ignores the real .env files?"
 - "how do i set up media file serving in settings.py and urls.py for local dev?"
+
+### Extra Credit Challenges
+
+#### My Bookings and Guest Cancellation
+
+- "how do i add a cancel endpoint in booking_app/views.py so guests can only cancel their own pending or confirmed bookings?"
+- "how do i build MyBookingsPage.jsx and hook up the /my-bookings route and navbar dropdown link?"
+
+#### Favorites / Wishlist Feature
+
+- "how do i add a Favorite model, serializer, viewset, and /favorites/ route in django with a unique user and property constraint?"
+- "how do i build favorites.js, useFavorites.js, and FavoritesPage.jsx and wire up the Save/Saved button in PropertyDetailsPage.jsx?"
+- "getting apiClient.get is not a function on /favorites, how do i update favorites.js to use our fetch apiClient wrapper instead of axios?"
+- "git checkout -f reverted my tracked files and /favorites/ is returning 404, how do i add back the Favorite backend code and frontend imports?"
+- "git merge origin/main is blocked by prompts_template_duplicate_for_Robert_Kelly, how do i clear that file and finish the merge?"
