@@ -1,7 +1,5 @@
-# viewsets here.
-from datetime import timedelta
-from rest_framework import mixins, viewsets
-from django.apps import apps
+from datetime import date, timedelta
+
 from django.db.models import Q
 from django.utils import timezone
 from django_filters.rest_framework import DjangoFilterBackend
@@ -11,9 +9,10 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
 from booking_app.filters import PropertyFilter
-from booking_app.models import Property
+from booking_app.models import Booking, Property
 from booking_app.pagination import PropertyPagination
 from booking_app.serializers import (
+    BookingSerializer,
     CreateUpdatePropertySerializer,
     ReadOnlyPropertySerializer,
 )
@@ -34,17 +33,15 @@ class PropertyViewSet(viewsets.ModelViewSet):
     search_fields = ["name", "description", "city", "country"]
 
     def get_queryset(self):
-        queryset = self.queryset
         user = self.request.user
         if self.action == "list" and "status" not in self.request.query_params:
-            return queryset.filter(status=Property.STATUS_PUBLISHED)
+            return self.queryset.filter(status=Property.STATUS_PUBLISHED)
         if self.action in ("list", "retrieve"):
-            # Unpublished listings are only visible to the host who owns them.
             visible = Q(status=Property.STATUS_PUBLISHED)
             if user.is_authenticated:
                 visible |= Q(host=user)
-            return queryset.filter(visible)
-        return queryset
+            return self.queryset.filter(visible)
+        return self.queryset
 
     def get_permissions(self):
         if self.action in ("list", "retrieve"):
@@ -65,13 +62,7 @@ class PropertyViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=["get"])
     def host_properties(self, request):
-        properties = (
-            Property.objects.filter(host=request.user)
-            .select_related("host")
-            .prefetch_related("amenities")
-            .order_by("-created_at")
-        )
-
+        properties = self.queryset.filter(host=request.user)
         status_filter = request.query_params.get("status")
         if status_filter:
             properties = properties.filter(status=status_filter)
@@ -82,23 +73,21 @@ class PropertyViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=["get"])
     def host_stats(self, request):
-        Booking = apps.get_model("booking_app", "Booking")
         thirty_days_ago = timezone.now() - timedelta(days=30)
-
         recent_bookings = (
             Booking.objects.filter(
                 property__host=request.user,
                 created_at__gte=thirty_days_ago,
             )
-            .exclude(status="cancelled")
+            .exclude(status=Booking.STATUS_CANCELLED)
             .select_related("property")
         )
 
-        earnings = 0
-        for booking in recent_bookings:
-            if booking.status in ("confirmed", "completed"):
-                nights = (booking.check_out_date - booking.check_in_date).days
-                earnings += nights * booking.property.price_per_night
+        earnings = sum(
+            booking.total_price
+            for booking in recent_bookings
+            if booking.status in (Booking.STATUS_CONFIRMED, Booking.STATUS_COMPLETED)
+        )
 
         return Response(
             {

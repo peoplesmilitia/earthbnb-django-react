@@ -12,12 +12,6 @@ function Navbar() {
         </Link>
       </div>
       <div className="flex-none">
-        {/* TODO: If user is authenticated, show a dropdown with:
-- The user's username initial as an avatar button
-- The username as a menu title
-- A "My Host Profile" link (to /hosts/:id) visible only when user.role === 'host'
-- A "Sign out" button that calls logout()
-            If user is not authenticated, show a "Sign In" link button to /login. */}
         {user ? (
           <div className="dropdown dropdown-end">
             <button
@@ -37,6 +31,9 @@ function Navbar() {
             >
               <li className="menu-title">
                 <span>{user.username}</span>
+              </li>
+              <li>
+                <Link to="/my-bookings">My Bookings</Link>
               </li>
               {user.role === 'host' && (
                 <li>
