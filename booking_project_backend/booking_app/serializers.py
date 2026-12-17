@@ -71,7 +71,6 @@ class CreateUpdatePropertySerializer(serializers.ModelSerializer):
             "latitude",
             "longitude",
             "status",
-            "average_rating",
             "amenities",
         )
 

@@ -2,6 +2,7 @@ import builtins
 from decimal import Decimal
 
 from django.conf import settings
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
 
@@ -69,6 +70,7 @@ class Property(models.Model):
         decimal_places=2,
         null=True,
         blank=True,
+        validators=[MinValueValidator(Decimal("0.00")), MaxValueValidator(Decimal("5.00"))],
     )
     host = models.ForeignKey(
         settings.AUTH_USER_MODEL,

@@ -441,6 +441,24 @@ class PropertyViewSetTestCase(APITestCase):
         self.assertIn('latitude', response.data)
         self.assertIn('longitude', response.data)
 
+    def test_retrieve_returns_average_rating_and_host_cannot_set_it(self):
+        self.condo.average_rating = Decimal('4.50')
+        self.condo.save()
+
+        response = self.client.get(f'/api/v1/properties/{self.condo.id}/')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['average_rating'], '4.50')
+
+        self.client.force_authenticate(user=self.host)
+        patch_response = self.client.patch(
+            f'/api/v1/properties/{self.condo.id}/',
+            {'average_rating': '5.00'},
+            format='json',
+        )
+        self.assertEqual(patch_response.status_code, 200)
+        self.condo.refresh_from_db()
+        self.assertEqual(self.condo.average_rating, Decimal('4.50'))
+
     def test_model_str_methods(self):
         link = PropertyAmenity.objects.get(property=self.condo, amenity=self.wifi)
 
