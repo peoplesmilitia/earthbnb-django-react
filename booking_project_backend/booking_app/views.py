@@ -5,7 +5,6 @@ from django.apps import apps
 from django.db.models import Q
 from django.utils import timezone
 from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.filters import SearchFilter
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -19,11 +18,9 @@ from booking_app.serializers import (
     ReadOnlyPropertySerializer,
 )
 from core.permissions import IsHostUser, IsPropertyHost
-from booking_app.models import Booking, Property
-from booking_app.serializers import (
-	BookingSerializer,
-	CreateUpdatePropertySerializer,
-)
+from booking_app.models import Booking
+from booking_app.serializers import BookingSerializer
+
 
 class PropertyViewSet(viewsets.ModelViewSet):
     queryset = (
@@ -111,19 +108,21 @@ class PropertyViewSet(viewsets.ModelViewSet):
             }
         )
 
+
 class BookingViewSet(
-	mixins.CreateModelMixin,
-	mixins.ListModelMixin,
-	viewsets.GenericViewSet,
+        mixins.CreateModelMixin,
+        mixins.ListModelMixin,
+        viewsets.GenericViewSet,
 ):
-	serializer_class = BookingSerializer
-	permission_classes = [IsAuthenticated]
-	
-	def get_queryset(self):
-		return (
-			Booking.objects.filter(guest=self.request.user)
-			.select_related("property", "guest")
-			.order_by("check_in_date")
-		)
-	def perform_create(self, serializer):
-		serializer.save(guest=self.request.user)
+    serializer_class = BookingSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return (
+            Booking.objects.filter(guest=self.request.user)
+            .select_related("property", "guest")
+            .order_by("check_in_date")
+        )
+
+    def perform_create(self, serializer):
+        serializer.save(guest=self.request.user)

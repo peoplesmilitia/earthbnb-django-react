@@ -100,6 +100,7 @@ class HostPropertiesTestCase(APITestCase):
         self.assertEqual(len(page_2.data['results']), 3)
         self.assertIsNone(page_2.data['next'])
 
+
 class HostStatsTestCase(APITestCase):
     def setUp(self):
         self.host = User.objects.create_user(
