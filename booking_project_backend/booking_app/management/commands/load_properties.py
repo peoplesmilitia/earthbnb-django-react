@@ -16,6 +16,12 @@ def parse_coordinate(value):
     return Decimal(value.strip())
 
 
+def parse_rating(value):
+    if value is None or not value.strip():
+        return None
+    return Decimal(value.strip())
+
+
 class Command(BaseCommand):
     help = "Load properties from a CSV file into the database"
 
@@ -58,6 +64,7 @@ class Command(BaseCommand):
         with csv_file, transaction.atomic():
             reader = csv.DictReader(csv_file)
             for row in reader:
+                rating_value = row.get("average_rating") or row.get("rating")
                 prop, created = Property.objects.get_or_create(
                     name=row["title"],
                     city=row["city"],
@@ -74,6 +81,7 @@ class Command(BaseCommand):
                         "latitude": parse_coordinate(row.get("latitude")),
                         "longitude": parse_coordinate(row.get("longitude")),
                         "status": row["status"],
+                        "average_rating": parse_rating(rating_value),
                         "host": host,
                     },
                 )
@@ -85,7 +93,7 @@ class Command(BaseCommand):
                         if name:
                             amenity, _ = Amenity.objects.get_or_create(name=name)
                             PropertyAmenity.objects.get_or_create(property=prop, amenity=amenity)
-                elif self.fill_missing_coordinates(prop, row):
+                elif self.fill_missing_fields(prop, row):
                     updated_count += 1
                 else:
                     skipped_count += 1
@@ -93,19 +101,35 @@ class Command(BaseCommand):
         # 4. Print a success summary with the count of created vs. skipped properties.
         self.stdout.write(
             self.style.SUCCESS(
-                f"Created {created_count} properties, added coordinates to {updated_count}, "
+                f"Created {created_count} properties, updated {updated_count}, "
                 f"skipped {skipped_count}."
             )
         )
 
-    def fill_missing_coordinates(self, prop, row):
+    def fill_missing_fields(self, prop, row):
+        updated_fields = []
+
         latitude = parse_coordinate(row.get("latitude"))
         longitude = parse_coordinate(row.get("longitude"))
-        if latitude is None or longitude is None:
+        if (
+            latitude is not None
+            and longitude is not None
+            and prop.latitude is None
+            and prop.longitude is None
+        ):
+            prop.latitude = latitude
+            prop.longitude = longitude
+            updated_fields.extend(["latitude", "longitude"])
+
+        rating_value = row.get("average_rating") or row.get("rating")
+        average_rating = parse_rating(rating_value)
+        if average_rating is not None and prop.average_rating is None:
+            prop.average_rating = average_rating
+            updated_fields.append("average_rating")
+
+        if not updated_fields:
             return False
-        if prop.latitude is not None or prop.longitude is not None:
-            return False
-        prop.latitude = latitude
-        prop.longitude = longitude
-        prop.save(update_fields=["latitude", "longitude", "updated_at"])
+
+        updated_fields.append("updated_at")
+        prop.save(update_fields=updated_fields)
         return True
