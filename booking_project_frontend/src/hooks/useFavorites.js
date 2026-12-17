@@ -1,10 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { addFavorite, fetchFavorites, removeFavorite } from '../api/favorites'
 import useAuth from './useAuth'
+import useNotification from './useNotification'
 
 export default function useFavorites() {
   const queryClient = useQueryClient()
   const { user } = useAuth()
+  const { showNotification } = useNotification()
 
   const favoritesQuery = useQuery({
     queryKey: ['favorites'],
@@ -17,12 +19,18 @@ export default function useFavorites() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['favorites'] })
     },
+    onError: (err) => {
+      showNotification(err.message || 'Failed to add favorite.', 'error')
+    },
   })
 
   const removeMutation = useMutation({
     mutationFn: removeFavorite,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['favorites'] })
+    },
+    onError: (err) => {
+      showNotification(err.message || 'Failed to remove favorite.', 'error')
     },
   })
 

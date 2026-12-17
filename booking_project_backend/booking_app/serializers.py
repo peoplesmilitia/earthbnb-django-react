@@ -163,6 +163,8 @@ class FavoriteSerializer(serializers.ModelSerializer):
 
     def validate_property(self, value):
         user = self.context["request"].user
+        if value.status != Property.STATUS_PUBLISHED and value.host_id != user.pk:
+            raise serializers.ValidationError("This property is not available.")
         if Favorite.objects.filter(user=user, property=value).exists():
             raise serializers.ValidationError("This property is already in your favorites.")
         return value
