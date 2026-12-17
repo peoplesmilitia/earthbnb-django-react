@@ -35,7 +35,11 @@ export async function fetchProperties(filters = {}) {
 
 export async function fetchPropertyDetails(id) {
   const res = await apiClient(`/properties/${id}/`)
-  if (!res.ok) throw new Error('Failed to fetch property details.')
+  if (!res.ok) {
+    const error = new Error(res.status === 404 ? 'Property not found.' : 'Failed to fetch property details.')
+    error.status = res.status
+    throw error
+  }
   return res.json()
 }
 

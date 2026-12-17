@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import usePropertySearchFilters from '../../hooks/usePropertySearchFilters'
+import { addDays, toLocalDateString } from '../../utils/dates'
 
 function SearchPropertiesForm() {
   const { filters, updateFilters } = usePropertySearchFilters()
@@ -7,6 +8,8 @@ function SearchPropertiesForm() {
   const [checkIn, setCheckIn] = useState(filters?.check_in_date ?? '')
   const [checkOut, setCheckOut] = useState(filters?.check_out_date ?? '')
   const [guests, setGuests] = useState(filters?.guests ?? '')
+  const today = toLocalDateString()
+  const minCheckOut = addDays(checkIn || today, 1)
 
   function handleSubmit(e) {
     e.preventDefault()
@@ -47,6 +50,7 @@ function SearchPropertiesForm() {
           type="date"
           className="input input-bordered w-full"
           value={checkIn}
+          min={today}
           onChange={(e) => setCheckIn(e.target.value)}
         />
       </div>
@@ -60,7 +64,7 @@ function SearchPropertiesForm() {
           type="date"
           className="input input-bordered w-full"
           value={checkOut}
-          min={checkIn || undefined}
+          min={minCheckOut}
           onChange={(e) => setCheckOut(e.target.value)}
         />
       </div>

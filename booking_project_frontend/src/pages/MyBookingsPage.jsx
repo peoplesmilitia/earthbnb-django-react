@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import MainLayout from '../components/layout/MainLayout'
 import { useCancelBooking, useMyBookings } from '../hooks/useBookings'
+import { toLocalDateString } from '../utils/dates'
 
 function BookingCard({ booking, canCancel, onCancel, isCancelling }) {
   const statusStyles = {
@@ -63,7 +64,7 @@ function MyBookingsPage() {
   const { data: bookings = [], isLoading, error } = useMyBookings()
   const { mutate: cancelBooking, isPending: isCancelling } = useCancelBooking()
 
-  const today = new Date().toISOString().split('T')[0]
+  const today = toLocalDateString()
 
   const upcomingBookings = bookings.filter(
     (b) => b.check_in_date >= today && (b.status === 'pending' || b.status === 'confirmed')

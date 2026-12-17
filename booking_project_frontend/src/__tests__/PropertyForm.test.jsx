@@ -45,6 +45,8 @@ describe('PropertyForm', () => {
     await user.type(screen.getByLabelText('Title'), 'Updated Cabin')
     await user.clear(screen.getByLabelText('Bedrooms'))
     await user.type(screen.getByLabelText('Bedrooms'), '4')
+    await user.type(screen.getByLabelText('State / Province'), 'AB')
+    await user.type(screen.getByLabelText('Postal code'), 'T0E 1E0')
     await user.type(screen.getByLabelText('Latitude (optional)'), '52.873')
     await user.selectOptions(screen.getByLabelText('Status'), 'paused')
     await user.click(screen.getByRole('button', { name: 'Save Changes' }))

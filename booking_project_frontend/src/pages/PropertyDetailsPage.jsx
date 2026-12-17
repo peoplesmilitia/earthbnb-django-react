@@ -4,6 +4,7 @@ import usePropertyDetails from '../hooks/usePropertyDetails'
 import useAuth from '../hooks/useAuth'
 import useFavorites from '../hooks/useFavorites'
 import BookingForm from '../components/forms/BookingForm'
+import NotFoundPage from './NotFoundPage'
 
 export default function PropertyDetailsPage() {
   const { id } = useParams()
@@ -23,6 +24,15 @@ export default function PropertyDetailsPage() {
           <span className="loading loading-spinner loading-lg"></span>
         </div>
       </MainLayout>
+    )
+  }
+
+  if (error?.status === 404) {
+    return (
+      <NotFoundPage
+        title="Property not found"
+        message="This property doesn't exist or is no longer available."
+      />
     )
   }
 

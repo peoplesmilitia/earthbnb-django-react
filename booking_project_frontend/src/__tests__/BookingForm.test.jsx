@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 import BookingForm from '../components/forms/BookingForm'
 import useCreateBooking from '../hooks/useCreateBooking'
 import usePropertySearchFilters from '../hooks/usePropertySearchFilters'
+import { addDays, toLocalDateString } from '../utils/dates'
 
 vi.mock('../hooks/usePropertySearchFilters')
 vi.mock('../hooks/useCreateBooking')
@@ -17,6 +18,8 @@ const sampleProperty = {
 describe('BookingForm', () => {
   const mockMutate = vi.fn()
   const mockReset = vi.fn()
+  const checkIn = addDays(toLocalDateString(), 10)
+  const checkOut = addDays(checkIn, 3)
 
   beforeEach(() => {
     vi.resetAllMocks()
@@ -43,8 +46,8 @@ describe('BookingForm', () => {
     const user = userEvent.setup()
     render(<BookingForm property={sampleProperty} />)
 
-    await user.type(screen.getByLabelText(/check-in/i), '2026-07-10')
-    await user.type(screen.getByLabelText(/check-out/i), '2026-07-13')
+    await user.type(screen.getByLabelText(/check-in/i), checkIn)
+    await user.type(screen.getByLabelText(/check-out/i), checkOut)
 
     expect(screen.getByText('$150.00 × 3 nights')).toBeInTheDocument()
     expect(screen.getByText('$450.00')).toBeInTheDocument()
@@ -56,9 +59,16 @@ describe('BookingForm', () => {
 
     expect(mockMutate).toHaveBeenCalledWith({
       propertyId: 42,
-      checkInDate: '2026-07-10',
-      checkOutDate: '2026-07-13',
+      checkInDate: checkIn,
+      checkOutDate: checkOut,
       numGuests: 1,
     })
+  })
+
+  test('does not allow check-in dates in the past', () => {
+    render(<BookingForm property={sampleProperty} />)
+
+    expect(screen.getByLabelText(/check-in/i)).toHaveAttribute('min', toLocalDateString())
+    expect(screen.getByLabelText(/check-out/i)).toHaveAttribute('min', addDays(toLocalDateString(), 1))
   })
 })
