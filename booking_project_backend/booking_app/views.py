@@ -126,7 +126,8 @@ class BookingViewSet(
     @action(detail=True, methods=["post"])
     def cancel(self, request, pk=None):
         booking = self.get_object()
-        if booking.status in (Booking.STATUS_CANCELLED, Booking.STATUS_COMPLETED) or booking.check_in_date < date.today():
+        closed_statuses = (Booking.STATUS_CANCELLED, Booking.STATUS_COMPLETED)
+        if booking.status in closed_statuses or booking.check_in_date < date.today():
             return Response(
                 {"detail": "This booking cannot be cancelled."},
                 status=status.HTTP_400_BAD_REQUEST,

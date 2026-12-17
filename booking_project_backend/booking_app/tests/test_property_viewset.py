@@ -157,6 +157,14 @@ class PropertyViewSetTestCase(APITestCase):
 
         self.assertEqual(self.get_ids(response), [self.villa.id])
 
+    def test_filter_by_added_property_type(self):
+        studio = make_property(self.host, name='Tiny Studio', property_type=Property.TYPE_STUDIO)
+
+        response = self.client.get('/api/v1/properties/', {'property_type': 'studio'})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.get_ids(response), [studio.id])
+
     def test_filter_by_status(self):
         self.client.force_authenticate(user=self.host)
         response = self.client.get('/api/v1/properties/', {'status': 'draft'})
@@ -538,3 +546,32 @@ class LoadPropertiesCoordinatesTestCase(APITestCase):
         prop = Property.objects.get(name='Plain Loft')
         self.assertIsNone(prop.latitude)
         self.assertIsNone(prop.longitude)
+
+    def make_existing(self, **overrides):
+        return make_property(self.host, name='Mapped Loft', city='Edmonton', **overrides)
+
+    def mapped_loft_csv(self):
+        return (
+            f'{self.HEADER},latitude,longitude\n'
+            '1,Mapped Loft,Nice.,apartment,1 Main St,Edmonton,Canada,'
+            '1,1.0,2,90.00,published,Wi-Fi,53.546100,-113.493800\n'
+        )
+
+    def test_fills_missing_coordinates_on_existing_property(self):
+        prop = self.make_existing()
+
+        self.load(self.mapped_loft_csv())
+
+        prop.refresh_from_db()
+        self.assertEqual(prop.latitude, Decimal('53.546100'))
+        self.assertEqual(prop.longitude, Decimal('-113.493800'))
+        self.assertEqual(Property.objects.filter(name='Mapped Loft').count(), 1)
+
+    def test_does_not_overwrite_existing_coordinates(self):
+        prop = self.make_existing(latitude=Decimal('10.000000'), longitude=Decimal('20.000000'))
+
+        self.load(self.mapped_loft_csv())
+
+        prop.refresh_from_db()
+        self.assertEqual(prop.latitude, Decimal('10.000000'))
+        self.assertEqual(prop.longitude, Decimal('20.000000'))

@@ -142,3 +142,77 @@ class BookingViewSetTests(APITestCase):
         }
         create_response = self.client.post(self.bookings_url, payload, format='json')
         self.assertEqual(create_response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def make_booking(self, guest, check_in, check_out, booking_status='confirmed'):
+        return Booking.objects.create(
+            property=self.property,
+            guest=guest,
+            check_in_date=check_in,
+            check_out_date=check_out,
+            num_guests=1,
+            status=booking_status,
+        )
+
+    def test_booking_response_includes_price_breakdown(self):
+        self.client.force_authenticate(user=self.guest)
+        payload = {
+            'property': self.property.id,
+            'check_in_date': str(self.check_in),
+            'check_out_date': str(self.check_out),
+            'num_guests': 2,
+        }
+        response = self.client.post(self.bookings_url, payload, format='json')
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.data['nightly_rate'], '120.00')
+        self.assertEqual(response.data['num_nights'], 3)
+        self.assertEqual(response.data['subtotal'], '360.00')
+        self.assertEqual(response.data['total_price'], '360.00')
+
+    def test_guest_can_cancel_own_booking(self):
+        booking = self.make_booking(self.guest, self.check_in, self.check_out)
+        self.client.force_authenticate(user=self.guest)
+        response = self.client.post(f'{self.bookings_url}{booking.id}/cancel/')
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['status'], Booking.STATUS_CANCELLED)
+        booking.refresh_from_db()
+        self.assertEqual(booking.status, Booking.STATUS_CANCELLED)
+
+    def test_cannot_cancel_other_users_booking(self):
+        booking = self.make_booking(self.other_guest, self.check_in, self.check_out)
+        self.client.force_authenticate(user=self.guest)
+        response = self.client.post(f'{self.bookings_url}{booking.id}/cancel/')
+
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+        booking.refresh_from_db()
+        self.assertEqual(booking.status, Booking.STATUS_CONFIRMED)
+
+    def test_cannot_cancel_past_booking(self):
+        booking = self.make_booking(
+            self.guest,
+            date.today() - timedelta(days=5),
+            date.today() - timedelta(days=2),
+        )
+        self.client.force_authenticate(user=self.guest)
+        response = self.client.post(f'{self.bookings_url}{booking.id}/cancel/')
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        booking.refresh_from_db()
+        self.assertEqual(booking.status, Booking.STATUS_CONFIRMED)
+
+    def test_cannot_cancel_already_cancelled_booking(self):
+        booking = self.make_booking(
+            self.guest, self.check_in, self.check_out, booking_status=Booking.STATUS_CANCELLED
+        )
+        self.client.force_authenticate(user=self.guest)
+        response = self.client.post(f'{self.bookings_url}{booking.id}/cancel/')
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(response.data['detail'], 'This booking cannot be cancelled.')
+
+    def test_unauthenticated_user_cannot_cancel_booking(self):
+        booking = self.make_booking(self.guest, self.check_in, self.check_out)
+        response = self.client.post(f'{self.bookings_url}{booking.id}/cancel/')
+
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
