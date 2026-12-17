@@ -1,8 +1,9 @@
-from datetime import date, timedelta
+from datetime import timedelta
 
 from django.db.models import Q
 from django.utils import timezone
 from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import mixins, viewsets
 from rest_framework.decorators import action
 from rest_framework.filters import SearchFilter
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -17,8 +18,6 @@ from booking_app.serializers import (
     ReadOnlyPropertySerializer,
 )
 from core.permissions import IsHostUser, IsPropertyHost
-from booking_app.models import Booking
-from booking_app.serializers import BookingSerializer
 
 
 class PropertyViewSet(viewsets.ModelViewSet):
