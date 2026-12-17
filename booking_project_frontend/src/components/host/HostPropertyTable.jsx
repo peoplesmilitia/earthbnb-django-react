@@ -21,33 +21,35 @@ function HostPropertyTable() {
   }
 
   return (
-    <div className="overflow-x-auto">
-      <table className="table table-zebra w-full">
-        <thead>
+    <div className="overflow-x-auto rounded-lg border border-base-200">
+      <table className="table w-full">
+        <thead className="bg-green-600 text-white">
           <tr>
-            <th>Name</th>
-            <th>Location</th>
-            <th>Price / Night</th>
-            <th>Max Guests</th>
-            <th>Beds / Baths</th>
-            <th>Status</th>
+            <th className="font-semibold">Property Name</th>
+            <th className="font-semibold">Location</th>
+            <th className="font-semibold">Price / Night</th>
+            <th className="font-semibold">Guests</th>
+            <th className="font-semibold">Bedrooms</th>
+            <th className="font-semibold">Bathrooms</th>
+            <th className="font-semibold">Manage Status</th>
           </tr>
         </thead>
         <tbody>
           {properties.length === 0 ? (
             <tr>
-              <td colSpan={6} className="text-center text-base-content/60 py-8">
+              <td colSpan={7} className="text-center text-base-content/60 py-8">
                 You have no properties yet.
               </td>
             </tr>
           ) : (
             properties.map((property) => (
-              <tr key={property.id}>
+              <tr key={property.id} className="hover">
                 <td className="font-medium">{property.name}</td>
-                <td>{property.city}, {property.country}</td>
-                <td>${Number(property.price_per_night).toFixed(2)}</td>
-                <td>{property.max_guests}</td>
-                <td>{property.bedrooms} bd / {property.bathrooms} ba</td>
+                <td className="text-base-content/70">{property.city}, {property.country}</td>
+                <td className="font-medium">${Number(property.price_per_night).toFixed(0)}</td>
+                <td className="text-base-content/70">{property.max_guests}</td>
+                <td className="text-base-content/70">{property.bedrooms}</td>
+                <td className="text-base-content/70">{Number(property.bathrooms).toFixed(1)}</td>
                 <td>
                   <PropertyStatusDropdown propertyId={property.id} status={property.status} />
                 </td>
