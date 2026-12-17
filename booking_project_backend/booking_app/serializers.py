@@ -41,6 +41,7 @@ class ReadOnlyPropertySerializer(serializers.ModelSerializer):
             "latitude",
             "longitude",
             "status",
+            "average_rating",
             "host",
             "amenities",
             "created_at",
@@ -70,6 +71,7 @@ class CreateUpdatePropertySerializer(serializers.ModelSerializer):
             "latitude",
             "longitude",
             "status",
+            "average_rating",
             "amenities",
         )
 
