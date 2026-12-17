@@ -1,11 +1,20 @@
 import { useParams } from 'react-router-dom'
 import MainLayout from '../components/layout/MainLayout'
 import usePropertyDetails from '../hooks/usePropertyDetails'
+import useAuth from '../hooks/useAuth'
+import useFavorites from '../hooks/useFavorites'
 import BookingForm from '../components/forms/BookingForm'
 
 export default function PropertyDetailsPage() {
   const { id } = useParams()
   const { property, isLoading, isError, error } = usePropertyDetails(id)
+  const { user } = useAuth()
+  const {
+    addFavorite,
+    removeFavorite,
+    getFavoriteForProperty,
+    isMutating,
+  } = useFavorites()
 
   if (isLoading) {
     return (
@@ -30,6 +39,15 @@ export default function PropertyDetailsPage() {
   const photos = property.photos ?? []
   const amenities = property.amenities ?? []
   const hostName = property.host?.username ?? property.host_username ?? 'Unknown host'
+  const existingFavorite = getFavoriteForProperty(property.id)
+
+  function handleToggleFavorite() {
+    if (existingFavorite) {
+      removeFavorite(existingFavorite.id)
+    } else {
+      addFavorite(property.id)
+    }
+  }
 
   return (
     <MainLayout>
@@ -50,10 +68,28 @@ export default function PropertyDetailsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
           <div className="lg:col-span-2 flex flex-col gap-6">
             <div>
-              <h1 className="text-3xl font-bold">{property.name}</h1>
-              <p className="text-base-content/60 mt-1">
-                {property.city}, {property.country}
-              </p>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h1 className="text-3xl font-bold">{property.name}</h1>
+                  <p className="text-base-content/60 mt-1">
+                    {property.city}, {property.country}
+                  </p>
+                </div>
+                {user && (
+                  <button
+                    type="button"
+                    disabled={isMutating}
+                    onClick={handleToggleFavorite}
+                    className={`btn btn-sm ${
+                      existingFavorite
+                        ? 'btn-error btn-outline'
+                        : 'btn-outline'
+                    }`}
+                  >
+                    {existingFavorite ? '♥ Saved' : '♡ Save'}
+                  </button>
+                )}
+              </div>
               <div className="flex flex-wrap items-center gap-3 text-sm text-base-content/70 mt-3">
                 <span className="px-2.5 py-0.5 border border-base-300 rounded-md capitalize text-base-content">
                   {property.property_type}

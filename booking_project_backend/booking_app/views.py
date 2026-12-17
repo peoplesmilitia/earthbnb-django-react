@@ -10,11 +10,12 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
 from booking_app.filters import PropertyFilter
-from booking_app.models import Booking, Property
+from booking_app.models import Booking, Favorite, Property
 from booking_app.pagination import PropertyPagination
 from booking_app.serializers import (
     BookingSerializer,
     CreateUpdatePropertySerializer,
+    FavoriteSerializer,
     ReadOnlyPropertySerializer,
 )
 from core.permissions import IsHostUser, IsPropertyHost
@@ -98,9 +99,9 @@ class PropertyViewSet(viewsets.ModelViewSet):
 
 
 class BookingViewSet(
-        mixins.CreateModelMixin,
-        mixins.ListModelMixin,
-        viewsets.GenericViewSet,
+    mixins.CreateModelMixin,
+    mixins.ListModelMixin,
+    viewsets.GenericViewSet,
 ):
     serializer_class = BookingSerializer
     permission_classes = [IsAuthenticated]
@@ -114,3 +115,23 @@ class BookingViewSet(
 
     def perform_create(self, serializer):
         serializer.save(guest=self.request.user)
+
+
+class FavoriteViewSet(
+    mixins.CreateModelMixin,
+    mixins.DestroyModelMixin,
+    mixins.ListModelMixin,
+    viewsets.GenericViewSet,
+):
+    serializer_class = FavoriteSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return (
+            Favorite.objects.filter(user=self.request.user)
+            .select_related("property", "property__host")
+            .prefetch_related("property__amenities")
+        )
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)

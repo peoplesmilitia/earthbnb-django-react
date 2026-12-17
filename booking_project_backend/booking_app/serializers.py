@@ -3,7 +3,7 @@ from datetime import date
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
-from booking_app.models import Amenity, Booking, Property
+from booking_app.models import Amenity, Booking, Favorite, Property
 
 User = get_user_model()
 
@@ -150,4 +150,23 @@ class BookingSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         validated_data["guest"] = self.context["request"].user
+        return super().create(validated_data)
+
+
+class FavoriteSerializer(serializers.ModelSerializer):
+    property_details = ReadOnlyPropertySerializer(source="property", read_only=True)
+
+    class Meta:
+        model = Favorite
+        fields = ("id", "user", "property", "property_details", "created_at")
+        read_only_fields = ("user", "created_at")
+
+    def validate_property(self, value):
+        user = self.context["request"].user
+        if Favorite.objects.filter(user=user, property=value).exists():
+            raise serializers.ValidationError("This property is already in your favorites.")
+        return value
+
+    def create(self, validated_data):
+        validated_data["user"] = self.context["request"].user
         return super().create(validated_data)

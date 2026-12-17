@@ -11,6 +11,7 @@ import PropertyDetailsPage from './pages/PropertyDetailsPage'
 import HostDetailsPage from './pages/HostDetailsPage'
 import AddListingPage from './pages/AddListingPage'
 import MyBookingsPage from './pages/MyBookingsPage'
+import FavoritesPage from './pages/FavoritesPage'
 
 const queryClient = new QueryClient()
 
@@ -38,6 +39,14 @@ function App() {
                   element={
                     <ProtectedRoute>
                       <MyBookingsPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/favorites"
+                  element={
+                    <ProtectedRoute>
+                      <FavoritesPage />
                     </ProtectedRoute>
                   }
                 />

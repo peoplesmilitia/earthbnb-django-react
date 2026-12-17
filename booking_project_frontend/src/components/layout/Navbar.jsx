@@ -35,6 +35,9 @@ function Navbar() {
               <li>
                 <Link to="/my-bookings">My Bookings</Link>
               </li>
+              <li>
+                <Link to="/favorites">My Favorites</Link>
+              </li>
               {user.role === 'host' && (
                 <li>
                   <Link to={`/hosts/${user.id}`}>My Host Profile</Link>
