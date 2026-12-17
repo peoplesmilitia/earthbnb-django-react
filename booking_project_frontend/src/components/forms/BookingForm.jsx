@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import usePropertySearchFilters from '../../hooks/usePropertySearchFilters'
 import useCreateBooking from '../../hooks/useCreateBooking'
+import { addDays, toLocalDateString } from '../../utils/dates'
 
 function BookingForm({ property }) {
   const { filters } = usePropertySearchFilters()
@@ -14,6 +15,8 @@ function BookingForm({ property }) {
     ? Math.max(0, (new Date(checkOutDate) - new Date(checkInDate)) / (1000 * 60 * 60 * 24))
     : 0
   const totalPrice = nights * Number(property.price_per_night)
+  const today = toLocalDateString()
+  const minCheckOut = addDays(checkInDate || today, 1)
 
   function handleChange(setter) {
     return (e) => {
@@ -67,6 +70,7 @@ function BookingForm({ property }) {
                 type="date"
                 className="input input-bordered input-sm w-full"
                 value={checkInDate}
+                min={today}
                 onChange={handleChange(setCheckInDate)}
                 required
               />
@@ -83,7 +87,7 @@ function BookingForm({ property }) {
                 type="date"
                 className="input input-bordered input-sm w-full"
                 value={checkOutDate}
-                min={checkInDate}
+                min={minCheckOut}
                 onChange={handleChange(setCheckOutDate)}
                 required
               />
