@@ -6,6 +6,7 @@ export default function usePropertyDetails(id) {
     queryKey: ['properties', id],
     queryFn: () => fetchPropertyDetails(id),
     enabled: Boolean(id),
+    retry: (failureCount, error) => error?.status !== 404 && failureCount < 2,
   })
 
   return {

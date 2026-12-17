@@ -38,6 +38,17 @@ function EditPropertyPage() {
       )
     }
 
+    if (error?.status === 404) {
+      return (
+        <div role="alert" className="alert alert-warning flex flex-wrap justify-between">
+          <span>Property not found. It may have been deleted.</span>
+          <Link to="/" className="btn btn-sm bg-green-600 hover:bg-green-700 text-white border-none">
+            Back to home
+          </Link>
+        </div>
+      )
+    }
+
     if (isError) {
       return (
         <div role="alert" className="alert alert-error">

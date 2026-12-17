@@ -13,6 +13,7 @@ import AddListingPage from './pages/AddListingPage'
 import EditPropertyPage from './pages/EditPropertyPage'
 import MyBookingsPage from './pages/MyBookingsPage'
 import FavoritesPage from './pages/FavoritesPage'
+import NotFoundPage from './pages/NotFoundPage'
 
 const queryClient = new QueryClient()
 
@@ -75,6 +76,7 @@ function App() {
                     </ProtectedRoute>
                   }
                 />
+                <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </BrowserRouter>
           </PropertySearchFiltersProvider>
