@@ -21,6 +21,8 @@ const EMPTY_FORM = {
   property_type: 'house',
   address: '',
   city: '',
+  state: '',
+  postal_code: '',
   country: '',
   bedrooms: '',
   bathrooms: '',
@@ -40,6 +42,14 @@ function buildInitialForm(initialValues) {
   return form
 }
 
+const FRONTEND_ONLY_FIELDS = ['state', 'postal_code']
+
+function toPayload(form) {
+  return Object.fromEntries(
+    Object.entries(form).filter(([key]) => !FRONTEND_ONLY_FIELDS.includes(key))
+  )
+}
+
 function toCoordinate(value) {
   return value === '' ? null : value
 }
@@ -54,7 +64,7 @@ function PropertyForm({ initialValues, onSubmit, isPending = false, error = null
   function handleSubmit(e) {
     e.preventDefault()
     onSubmit({
-      ...form,
+      ...toPayload(form),
       bedrooms: Number(form.bedrooms),
       bathrooms: Number(form.bathrooms),
       max_guests: Number(form.max_guests),
@@ -133,6 +143,8 @@ function PropertyForm({ initialValues, onSubmit, isPending = false, error = null
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {textField('city', 'City')}
+        {textField('state', 'State / Province', { required: false })}
+        {textField('postal_code', 'Postal code', { required: false })}
         {textField('country', 'Country')}
       </div>
 
