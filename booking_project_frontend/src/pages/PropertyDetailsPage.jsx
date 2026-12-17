@@ -59,7 +59,8 @@ export default function PropertyDetailsPage() {
                   {property.property_type}
                 </span>
                 <span>{property.bedrooms} beds</span>
-                <span>{Number(property.bathrooms).toFixed(1)} baths</span>
+                <span>{property.bathrooms} baths</span>
+                <span>Up to {property.max_guests} guests</span>
                 {property.average_rating != null && (
                   <span className="text-green-600 font-semibold">
                     ★ {Number(property.average_rating).toFixed(1)}

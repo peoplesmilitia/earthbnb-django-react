@@ -37,7 +37,7 @@ function BookingForm({ property }) {
       <div className="card-body gap-4">
         <div className="flex items-baseline justify-between border-b border-base-200 pb-4">
           <span className="text-2xl font-bold text-green-600">
-            ${Number(property.price_per_night).toFixed(0)}
+            ${Number(property.price_per_night).toFixed(2)}
           </span>
           <span className="text-xs font-medium text-base-content/50">/ night</span>
         </div>
@@ -115,7 +115,7 @@ function BookingForm({ property }) {
               </span>
               {nights > 0 && (
                 <span className="text-xs text-base-content/50">
-                  ${Number(property.price_per_night).toFixed(0)} × {nights} night{nights === 1 ? '' : 's'}
+                  ${Number(property.price_per_night).toFixed(2)} × {nights} night{nights === 1 ? '' : 's'}
                 </span>
               )}
             </div>
