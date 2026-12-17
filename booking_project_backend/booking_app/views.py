@@ -1,9 +1,9 @@
-from datetime import timedelta
+from datetime import date, timedelta
 
 from django.db.models import Q
 from django.utils import timezone
 from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework import mixins, viewsets
+from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.filters import SearchFilter
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -23,7 +23,8 @@ from core.permissions import IsHostUser, IsPropertyHost
 
 class PropertyViewSet(viewsets.ModelViewSet):
     queryset = (
-        Property.objects.select_related("host")
+        Property.objects.all()
+        .select_related("host")
         .prefetch_related("amenities")
         .order_by("-created_at")
     )
@@ -49,7 +50,7 @@ class PropertyViewSet(viewsets.ModelViewSet):
         if self.action in ("create", "host_properties", "host_stats"):
             return [IsAuthenticated(), IsHostUser()]
         if self.action in ("update", "partial_update", "destroy"):
-            return [IsAuthenticated(), IsHostUser(), IsPropertyHost()]
+            return [IsAuthenticated(), IsPropertyHost()]
         return [IsAuthenticated()]
 
     def get_serializer_class(self):
@@ -68,8 +69,12 @@ class PropertyViewSet(viewsets.ModelViewSet):
             properties = properties.filter(status=status_filter)
 
         page = self.paginate_queryset(properties)
-        serializer = ReadOnlyPropertySerializer(page, many=True)
-        return self.get_paginated_response(serializer.data)
+        if page is not None:
+            serializer = ReadOnlyPropertySerializer(page, many=True)
+            return self.get_paginated_response(serializer.data)
+
+        serializer = ReadOnlyPropertySerializer(properties, many=True)
+        return Response(serializer.data)
 
     @action(detail=False, methods=["get"])
     def host_stats(self, request):
@@ -89,11 +94,13 @@ class PropertyViewSet(viewsets.ModelViewSet):
             if booking.status in (Booking.STATUS_CONFIRMED, Booking.STATUS_COMPLETED)
         )
 
+        total_listings = Property.objects.filter(host=request.user).count()
+
         return Response(
             {
-                "total_listings": Property.objects.filter(host=request.user).count(),
-                "bookings_last_30_days": recent_bookings.count(),
                 "earnings_last_30_days": earnings,
+                "bookings_last_30_days": recent_bookings.count(),
+                "total_listings": total_listings,
             }
         )
 
@@ -116,11 +123,24 @@ class BookingViewSet(
     def perform_create(self, serializer):
         serializer.save(guest=self.request.user)
 
+    @action(detail=True, methods=["post"])
+    def cancel(self, request, pk=None):
+        booking = self.get_object()
+        if booking.status in (Booking.STATUS_CANCELLED, Booking.STATUS_COMPLETED) or booking.check_in_date < date.today():
+            return Response(
+                {"detail": "This booking cannot be cancelled."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        booking.status = Booking.STATUS_CANCELLED
+        booking.save(update_fields=["status", "updated_at"])
+        return Response(self.get_serializer(booking).data)
+
 
 class FavoriteViewSet(
     mixins.CreateModelMixin,
-    mixins.DestroyModelMixin,
     mixins.ListModelMixin,
+    mixins.DestroyModelMixin,
     viewsets.GenericViewSet,
 ):
     serializer_class = FavoriteSerializer
@@ -131,6 +151,7 @@ class FavoriteViewSet(
             Favorite.objects.filter(user=self.request.user)
             .select_related("property", "property__host")
             .prefetch_related("property__amenities")
+            .order_by("-created_at")
         )
 
     def perform_create(self, serializer):
