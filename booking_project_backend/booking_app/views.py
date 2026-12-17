@@ -3,7 +3,6 @@ from datetime import date, timedelta
 from django.db.models import Q
 from django.utils import timezone
 from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.filters import SearchFilter
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -18,6 +17,8 @@ from booking_app.serializers import (
     ReadOnlyPropertySerializer,
 )
 from core.permissions import IsHostUser, IsPropertyHost
+from booking_app.models import Booking
+from booking_app.serializers import BookingSerializer
 
 
 class PropertyViewSet(viewsets.ModelViewSet):
@@ -98,9 +99,9 @@ class PropertyViewSet(viewsets.ModelViewSet):
 
 
 class BookingViewSet(
-    mixins.CreateModelMixin,
-    mixins.ListModelMixin,
-    viewsets.GenericViewSet,
+        mixins.CreateModelMixin,
+        mixins.ListModelMixin,
+        viewsets.GenericViewSet,
 ):
     serializer_class = BookingSerializer
     permission_classes = [IsAuthenticated]
@@ -114,16 +115,3 @@ class BookingViewSet(
 
     def perform_create(self, serializer):
         serializer.save(guest=self.request.user)
-
-    @action(detail=True, methods=["post"])
-    def cancel(self, request, pk=None):
-        booking = self.get_object()
-        if booking.status in (Booking.STATUS_CANCELLED, Booking.STATUS_COMPLETED) or booking.check_in_date < date.today():
-            return Response(
-                {"detail": "This booking cannot be cancelled."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        booking.status = Booking.STATUS_CANCELLED
-        booking.save(update_fields=["status", "updated_at"])
-        return Response(self.get_serializer(booking).data)
