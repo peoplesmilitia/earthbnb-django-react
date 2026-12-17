@@ -5,10 +5,11 @@ import usePropertySearchFilters from './usePropertySearchFilters'
 export default function useProperties() {
   const { filters } = usePropertySearchFilters()
   const queryClient = useQueryClient()
+  const searchFilters = { ...filters, status: '' }
 
   const { data, isLoading, isError, error } = useQuery({
-    queryKey: ['properties', filters],
-    queryFn: () => fetchProperties(filters),
+    queryKey: ['properties', searchFilters],
+    queryFn: () => fetchProperties(searchFilters),
   })
 
   const submitCreateProperty = useMutation({
