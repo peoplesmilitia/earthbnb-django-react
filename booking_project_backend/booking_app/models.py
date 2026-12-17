@@ -134,8 +134,6 @@ class Booking(models.Model):
             f"({self.check_in_date} -> {self.check_out_date})"
         )
 
-    # The field above shadows the name `property` inside this class body,
-    # so the real decorator is reached through the builtins module.
     @builtins.property
     def num_nights(self) -> int:
         if not (self.check_in_date and self.check_out_date):
@@ -153,3 +151,29 @@ class Booking(models.Model):
     @builtins.property
     def total_price(self) -> Decimal:
         return self.subtotal
+
+
+class Favorite(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="favorites",
+    )
+    property = models.ForeignKey(
+        Property,
+        on_delete=models.CASCADE,
+        related_name="favorited_by",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "property"],
+                name="unique_user_property_favorite",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.user} -> {self.property}"
