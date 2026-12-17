@@ -6,6 +6,11 @@ const PROPERTY_TYPES = [
   { value: 'condo', label: 'Condo' },
   { value: 'cabin', label: 'Cabin' },
   { value: 'villa', label: 'Villa' },
+  { value: 'townhouse', label: 'Townhouse' },
+  { value: 'cottage', label: 'Cottage' },
+  { value: 'studio', label: 'Studio' },
+  { value: 'room', label: 'Room' },
+  { value: 'other', label: 'Other' },
 ]
 
 function PropertyTypeFilter() {
