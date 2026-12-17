@@ -35,7 +35,7 @@ function PropertyPriceFilter() {
         step={STEP}
         value={minPrice}
         onChange={handleMinChange}
-        className="range range-primary range-sm"
+        className="range range-sm text-green-600"
       />
       <input
         type="range"
@@ -45,7 +45,7 @@ function PropertyPriceFilter() {
         step={STEP}
         value={maxPrice}
         onChange={handleMaxChange}
-        className="range range-primary range-sm mt-2"
+        className="range range-sm text-green-600 mt-2"
       />
     </div>
   )

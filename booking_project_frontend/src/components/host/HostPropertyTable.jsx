@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import useHostProperties from '../../hooks/useHostProperties'
 import PropertyStatusDropdown from './PropertyStatusDropdown'
+import formatCurrency from '../../utils/formatCurrency'
 
 function HostPropertyTable() {
   const { properties, isLoading, isError, error } = useHostProperties()
@@ -48,10 +49,10 @@ function HostPropertyTable() {
               <tr key={property.id} className="hover">
                 <td className="font-medium">{property.name}</td>
                 <td className="text-base-content/70">{property.city}, {property.country}</td>
-                <td className="font-medium">${Number(property.price_per_night).toFixed(0)}</td>
+                <td className="font-medium">{formatCurrency(property.price_per_night)}</td>
                 <td className="text-base-content/70">{property.max_guests}</td>
                 <td className="text-base-content/70">{property.bedrooms}</td>
-                <td className="text-base-content/70">{Number(property.bathrooms).toFixed(1)}</td>
+                <td className="text-base-content/70">{property.bathrooms}</td>
                 <td>
                   <PropertyStatusDropdown propertyId={property.id} status={property.status} />
                 </td>

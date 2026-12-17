@@ -105,13 +105,13 @@ function RegisterPage() {
                 <option value="host">Host</option>
               </select>
             </div>
-            <button type="submit" className="btn btn-primary mt-2" disabled={isSubmitting}>
+            <button type="submit" className="btn bg-green-600 hover:bg-green-700 text-white border-none disabled:opacity-50 disabled:cursor-not-allowed mt-2" disabled={isSubmitting}>
               {isSubmitting ? <span className="loading loading-spinner loading-sm" /> : 'Register'}
             </button>
           </form>
           <p className="text-sm text-center mt-4">
             Already have an account?{' '}
-            <Link to="/login" className="link link-primary">
+            <Link to="/login" className="link text-green-600 hover:text-green-700">
               Sign In
             </Link>
           </p>

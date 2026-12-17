@@ -51,7 +51,7 @@ function Navbar() {
             </ul>
           </div>
         ) : (
-          <Link to="/login" className="btn btn-success btn-sm text-white">
+          <Link to="/login" className="btn btn-sm bg-green-600 hover:bg-green-700 text-white border-none">
             Sign In
           </Link>
         )}

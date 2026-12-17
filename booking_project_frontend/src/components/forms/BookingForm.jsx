@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import usePropertySearchFilters from '../../hooks/usePropertySearchFilters'
 import useCreateBooking from '../../hooks/useCreateBooking'
+import formatCurrency from '../../utils/formatCurrency'
 import { addDays, toLocalDateString } from '../../utils/dates'
 
 function BookingForm({ property }) {
@@ -40,7 +41,7 @@ function BookingForm({ property }) {
       <div className="card-body gap-4">
         <div className="flex items-baseline justify-between border-b border-base-200 pb-4">
           <span className="text-2xl font-bold text-green-600">
-            ${Number(property.price_per_night).toFixed(2)}
+            {formatCurrency(property.price_per_night)}
           </span>
           <span className="text-xs font-medium text-base-content/50">/ night</span>
         </div>
@@ -119,18 +120,18 @@ function BookingForm({ property }) {
               </span>
               {nights > 0 && (
                 <span className="text-xs text-base-content/50">
-                  ${Number(property.price_per_night).toFixed(2)} × {nights} night{nights === 1 ? '' : 's'}
+                  {formatCurrency(property.price_per_night)} × {nights} night{nights === 1 ? '' : 's'}
                 </span>
               )}
             </div>
             <div className="bg-base-200/70 border border-base-300 rounded-lg px-3 py-2 text-sm font-semibold text-base-content/80">
-              {nights > 0 ? `$${totalPrice.toFixed(2)}` : '—'}
+              {nights > 0 ? formatCurrency(totalPrice) : '—'}
             </div>
           </div>
 
           <button
             type="submit"
-            className="btn bg-green-600 hover:bg-green-700 text-white border-none w-full mt-1"
+            className="btn bg-green-600 hover:bg-green-700 text-white border-none disabled:opacity-50 disabled:cursor-not-allowed w-full mt-1"
             disabled={isPending || nights === 0}
           >
             {isPending ? <span className="loading loading-spinner loading-sm" /> : 'Reserve'}

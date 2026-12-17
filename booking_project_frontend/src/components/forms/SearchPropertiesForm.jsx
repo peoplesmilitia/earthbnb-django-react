@@ -83,7 +83,7 @@ function SearchPropertiesForm() {
         />
       </div>
 
-      <button type="submit" className="btn btn-primary">
+      <button type="submit" className="btn bg-green-600 hover:bg-green-700 text-white border-none disabled:opacity-50 disabled:cursor-not-allowed">
         Search
       </button>
     </form>

@@ -186,7 +186,7 @@ function PropertyForm({ initialValues, onSubmit, isPending = false, error = null
         </div>
       </div>
 
-      <button type="submit" className="btn btn-primary mt-2" disabled={isPending}>
+      <button type="submit" className="btn bg-green-600 hover:bg-green-700 text-white border-none disabled:opacity-50 disabled:cursor-not-allowed mt-2" disabled={isPending}>
         {isPending ? <span className="loading loading-spinner loading-sm" /> : submitLabel}
       </button>
     </form>
