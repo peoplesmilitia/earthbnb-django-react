@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import MainLayout from '../components/layout/MainLayout'
 import useFavorites from '../hooks/useFavorites'
+import formatCurrency from '../utils/formatCurrency'
 
 export default function FavoritesPage() {
   const { favorites, isLoading, isError, error, removeFavorite, isMutating } = useFavorites()
@@ -9,7 +10,7 @@ export default function FavoritesPage() {
     return (
       <MainLayout>
         <div className="flex justify-center py-12">
-          <span className="loading loading-spinner loading-lg"></span>
+          <span className="loading loading-spinner loading-lg text-green-600"></span>
         </div>
       </MainLayout>
     )
@@ -78,7 +79,7 @@ export default function FavoritesPage() {
                     </div>
 
                     <div className="text-lg font-bold text-green-600">
-                      ${Number(property.price_per_night).toFixed(2)}{' '}
+                      {formatCurrency(property.price_per_night)}{' '}
                       <span className="text-xs font-normal text-base-content/50">/ night</span>
                     </div>
 

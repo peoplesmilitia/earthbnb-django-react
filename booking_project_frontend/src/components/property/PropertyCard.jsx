@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import formatCurrency from '../../utils/formatCurrency'
 
 export default function PropertyCard({
   id,
@@ -48,7 +49,7 @@ export default function PropertyCard({
         </div>
         <div className="card-actions items-center justify-between mt-2">
           <p className="text-lg font-bold text-green-600">
-            ${price_per_night}
+            {formatCurrency(price_per_night)}
             <span className="text-sm font-normal text-gray-500"> / night</span>
           </p>
           <Link

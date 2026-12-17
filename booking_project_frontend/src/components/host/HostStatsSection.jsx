@@ -1,5 +1,6 @@
 import useHostStats from '../../hooks/useHostStats'
 import HostStatsCard from './HostStatsCard'
+import formatCurrency from '../../utils/formatCurrency'
 
 function HostStatsSection() {
 	const { totalListings, bookingsLast30Days, earningsLast30Days, isLoading, isError, error } = useHostStats()
@@ -35,7 +36,7 @@ function HostStatsSection() {
       />
       <HostStatsCard
         title="Earnings"
-        value={`$${Number(earningsLast30Days).toFixed(2)}`}
+        value={formatCurrency(earningsLast30Days)}
         description="In the last 30 days"
       />
     </section>

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import MainLayout from '../components/layout/MainLayout'
 import { useCancelBooking, useMyBookings } from '../hooks/useBookings'
+import formatCurrency from '../utils/formatCurrency'
 import { toLocalDateString } from '../utils/dates'
 
 function BookingCard({ booking, canCancel, onCancel, isCancelling }) {
@@ -36,7 +37,7 @@ function BookingCard({ booking, canCancel, onCancel, isCancelling }) {
           </p>
 
           <p className="text-sm font-semibold">
-            Total: ${Number(booking.total_price).toFixed(2)}
+            Total: {formatCurrency(booking.total_price)}
           </p>
         </div>
 
@@ -103,7 +104,7 @@ function MyBookingsPage() {
                 <div className="card bg-base-100 border border-base-300 p-6 text-center space-y-3">
                   <p className="text-base-content/70">You have no upcoming bookings.</p>
                   <div>
-                    <Link to="/" className="btn btn-success btn-sm text-white">
+                    <Link to="/" className="btn btn-sm bg-green-600 hover:bg-green-700 text-white border-none">
                       Explore Properties
                     </Link>
                   </div>

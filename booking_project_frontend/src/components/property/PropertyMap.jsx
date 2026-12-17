@@ -8,6 +8,7 @@ import markerIconRetinaUrl from 'leaflet/dist/images/marker-icon-2x.png'
 import markerShadowUrl from 'leaflet/dist/images/marker-shadow.png'
 import useProperties from '../../hooks/useProperties'
 import SearchResultsPagination from './SearchResultsPagination'
+import formatCurrency from '../../utils/formatCurrency'
 
 const DEFAULT_CENTER = [20, 0]
 const DEFAULT_ZOOM = 2
@@ -95,7 +96,7 @@ export default function PropertyMap() {
                     {property.city}, {property.country}
                   </div>
                   <div className="font-bold text-green-600">
-                    ${Number(property.price_per_night).toFixed(2)}
+                    {formatCurrency(property.price_per_night)}
                     <span className="text-sm font-normal text-gray-500"> / night</span>
                   </div>
                   <Link
