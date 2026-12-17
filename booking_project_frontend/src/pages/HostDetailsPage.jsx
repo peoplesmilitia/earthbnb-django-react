@@ -37,7 +37,7 @@ function HostDetailsPage() {
             <button
               className={
                 isActive
-                  ? 'bg-emerald-50 text-emerald-700 font-semibold'
+                  ? 'bg-green-50 text-green-700 font-semibold'
                   : 'text-base-content/70 hover:bg-base-200'
               }
               onClick={() => handleStatusChange(tab.value)}
@@ -54,7 +54,7 @@ function HostDetailsPage() {
     return (
       <MainLayout title="Listings" sidebar={sidebar}>
         <div className="flex justify-center my-12">
-          <span className="loading loading-spinner loading-lg text-success" />
+          <span className="loading loading-spinner loading-lg text-green-600" />
         </div>
       </MainLayout>
     )
@@ -78,7 +78,7 @@ function HostDetailsPage() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="avatar placeholder">
-              <div className="bg-emerald-600 text-white w-14 h-14 rounded-full flex items-center justify-center">
+              <div className="bg-green-600 text-white w-14 h-14 rounded-full flex items-center justify-center">
                 <span className="text-2xl font-semibold">
                   {host?.username?.charAt(0).toUpperCase()}
                 </span>
@@ -94,7 +94,7 @@ function HostDetailsPage() {
 
           <Link
             to="/listings/add"
-            className="btn bg-emerald-600 hover:bg-emerald-700 text-white border-none"
+            className="btn bg-green-600 hover:bg-green-700 text-white border-none"
           >
             + Add New Listing
           </Link>
