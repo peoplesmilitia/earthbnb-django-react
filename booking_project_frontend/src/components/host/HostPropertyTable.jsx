@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import useHostProperties from '../../hooks/useHostProperties'
 import PropertyStatusDropdown from './PropertyStatusDropdown'
 
@@ -32,12 +33,13 @@ function HostPropertyTable() {
             <th className="font-semibold">Bedrooms</th>
             <th className="font-semibold">Bathrooms</th>
             <th className="font-semibold">Manage Status</th>
+            <th className="font-semibold">Actions</th>
           </tr>
         </thead>
         <tbody>
           {properties.length === 0 ? (
             <tr>
-              <td colSpan={7} className="text-center text-base-content/60 py-8">
+              <td colSpan={8} className="text-center text-base-content/60 py-8">
                 You have no properties yet.
               </td>
             </tr>
@@ -52,6 +54,14 @@ function HostPropertyTable() {
                 <td className="text-base-content/70">{Number(property.bathrooms).toFixed(1)}</td>
                 <td>
                   <PropertyStatusDropdown propertyId={property.id} status={property.status} />
+                </td>
+                <td>
+                  <Link
+                    to={`/listings/${property.id}/edit`}
+                    className="btn btn-sm btn-outline border-green-600 text-green-700 hover:bg-green-600 hover:text-white hover:border-green-600"
+                  >
+                    Edit
+                  </Link>
                 </td>
               </tr>
             ))

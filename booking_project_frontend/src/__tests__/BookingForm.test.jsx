@@ -46,7 +46,7 @@ describe('BookingForm', () => {
     await user.type(screen.getByLabelText(/check-in/i), '2026-07-10')
     await user.type(screen.getByLabelText(/check-out/i), '2026-07-13')
 
-    expect(screen.getByText('$150.00 x 3 nights')).toBeInTheDocument()
+    expect(screen.getByText('$150.00 × 3 nights')).toBeInTheDocument()
     expect(screen.getByText('$450.00')).toBeInTheDocument()
 
     const submitButton = screen.getByRole('button', { name: /reserve/i })
