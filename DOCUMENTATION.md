@@ -6,7 +6,7 @@ EarthBnB is a full-stack property rental and booking web application built with 
 ## Tech Stack
 
 - **Backend:** Python 3.13, Django 6, Django REST Framework, Simple JWT, django-filter, django-cors-headers, SQLite
-- **Frontend:** React 19, Vite 7, React Router 7, TanStack Query 5, Axios, Tailwind CSS 4, DaisyUI 5
+- **Frontend:** React 19, Vite 7, React Router 7, TanStack Query 5, Leaflet / React Leaflet, Tailwind CSS 4, DaisyUI 5
 - **Testing & Linting:** Django `TestCase` / `APITestCase`, `coverage`, `flake8`, Vitest, React Testing Library, ESLint
 
 ## Backend Setup
@@ -22,8 +22,8 @@ cd booking_project_backend
 2. Create and activate a virtual environment:
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+python -m venv venv
+.\venv\Scripts\Activate.ps1
 ```
 
 3. Install dependencies:
@@ -32,10 +32,10 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-4. Copy the example environment file and configure your local settings:
+4. Environment variables (optional for local development). `settings.py` reads `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS` and `CORS_ALLOWED_ORIGINS` from the environment and has working local defaults. `.env.example` lists them. The backend does not load a `.env` file automatically, so set any overrides in your terminal before starting the server:
 
 ```powershell
-Copy-Item .env.example .env
+$env:CORS_ALLOWED_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173"
 ```
 
 5. Run database migrations:
@@ -50,7 +50,22 @@ python manage.py migrate
 python manage.py createsuperuser
 ```
 
-7. Start the development server:
+7. Load the sample data. The loaders need a host account to own the properties and a guest account to own the bookings. Create them first (skip this if they already exist):
+
+```powershell
+python manage.py shell -c "from core.models import User; User.objects.create_user('host1', 'host1@example.com', 'Pass12345!', role='host'); User.objects.create_user('guest1', 'guest1@example.com', 'Pass12345!', role='guest')"
+```
+
+Then load the properties before the bookings, because each booking refers to a property id from the CSV:
+
+```powershell
+python manage.py load_properties ..\data\properties.csv --host host1
+python manage.py load_bookings ..\data\bookings.csv --guest guest1
+```
+
+Without `--host`, `load_properties` assigns the properties to the first superuser. Running either command again skips rows that already exist. `load_properties` also reads the `latitude` and `longitude` columns: new properties get them on creation, and running it again fills in coordinates for existing properties that have none, without overwriting coordinates that are already set. Properties without coordinates do not appear on the map view, and hosts can add them from the Edit Listing page.
+
+8. Start the development server:
 
 ```powershell
 python manage.py runserver
@@ -107,34 +122,39 @@ All API endpoints are prefixed with `/api/v1/`. Protected endpoints require an `
 
 ### Property Endpoints (`/api/v1/properties/`)
 
-- `GET /api/v1/properties/` — List all properties with pagination and filtering
+- `GET /api/v1/properties/` — List published properties with pagination (10 per page) and filtering
 - `POST /api/v1/properties/` — Create a new property listing (Host auth required)
-- `GET /api/v1/properties/<id>/` — Retrieve details and amenities for a specific property
+- `GET /api/v1/properties/<id>/` — Retrieve details, host and amenities for a specific property
 - `PATCH` / `PUT /api/v1/properties/<id>/` — Update an existing property listing (Owner auth required)
 - `DELETE /api/v1/properties/<id>/` — Delete a property listing (Owner auth required)
+- `GET /api/v1/properties/host_properties/` — List the authenticated host's own properties in every status, paginated; supports `status` and `page` (Host auth required)
+- `GET /api/v1/properties/host_stats/` — Total listings, bookings in the last 30 days and earnings in the last 30 days for the authenticated host (Host auth required)
 
 **Supported Query Filter Parameters (`GET /api/v1/properties/`):**
-- `search` — Search by property title, description, city, or country
-- `city` — Filter by city name
-- `country` — Filter by country name
-- `property_type` — Filter by property type (e.g., `house`, `apartment`, `cabin`, `villa`)
+- `search` — Case-insensitive partial search across title, description, city and country
+- `city` — Filter by city name (exact match, case-insensitive)
+- `country` — Filter by country name (exact match, case-insensitive)
+- `property_type` — One of `apartment`, `house`, `condo`, `cabin`, `villa`, `townhouse`, `cottage`, `studio`, `room`, `other`
+- `status` — One of `published`, `draft`, `paused`, `archived`; non-published results only include the logged-in host's own listings
 - `min_price` / `max_price` — Filter by nightly price range
-- `guests` / `min_guests` — Filter by minimum guest capacity
-- `check_in_date` & `check_out_date` — Filter for properties available across a date range (`YYYY-MM-DD`)
-- `ordering` — Sort results (e.g., `price_per_night`, `-price_per_night`, `-created_at`)
+- `bedrooms` — Minimum number of bedrooms
+- `max_guests` — Minimum guest capacity
+- `amenities` — Amenity id; repeat the parameter to require all selected amenities (AND logic)
+- `host` — Host user id
+- `check_in_date` & `check_out_date` — Exclude properties with overlapping pending or confirmed bookings (`YYYY-MM-DD`, both required)
 - `page` — Page number for paginated results
 
 ### Booking Endpoints (`/api/v1/bookings/`)
 
-- `GET /api/v1/bookings/` — List bookings for the logged-in guest or host (Auth required)
-- `POST /api/v1/bookings/` — Create a new booking reservation (`property`, `check_in_date`, `check_out_date`, `num_guests`) (Auth required)
-- `GET /api/v1/bookings/<id>/` — Retrieve details for a specific booking (Auth required)
-- `PATCH` / `PUT /api/v1/bookings/<id>/` — Update a booking, such as changing its status (Auth required)
-- `DELETE /api/v1/bookings/<id>/` — Cancel/delete a booking (Auth required)
+- `GET /api/v1/bookings/` — List the logged-in user's own bookings (Auth required)
+- `POST /api/v1/bookings/` — Create a new booking (`property`, `check_in_date`, `check_out_date`, `num_guests`). The response includes `nightly_rate`, `num_nights`, `subtotal` and `total_price` (Auth required)
+- `POST /api/v1/bookings/<id>/cancel/` — Cancel one of your own upcoming pending or confirmed bookings; past, cancelled or completed bookings return 400 (Auth required)
 
-### Host Endpoints (`/api/v1/hosts/`)
+### Favorite Endpoints (`/api/v1/favorites/`)
 
-- `GET /api/v1/hosts/<id>/` — Retrieve a host's public profile, stats, and active listings
+- `GET /api/v1/favorites/` — List the logged-in user's saved properties, newest first, with full property details (Auth required)
+- `POST /api/v1/favorites/` — Save a property (`property`). Saving the same property twice, or a property that is not published and not your own, returns 400 (Auth required)
+- `DELETE /api/v1/favorites/<id>/` — Remove one of your own favorites (Auth required)
 
 ## Running the Test Suite
 
