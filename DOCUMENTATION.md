@@ -1,4 +1,3 @@
-# Your Documentation.
 # EarthBnB
 
 EarthBnB is a full-stack property rental and booking web application built with Django REST Framework on the backend and React on the frontend. Guests can browse listings, filter properties by location, dates, price, and guests, and book stays, while hosts can create and manage their property listings and view host stats.
@@ -180,3 +179,7 @@ cd booking_project_frontend
 npm test
 npm run lint
 ```
+## My Contributions
+* Built the **Favorites / Wishlist** and **My Bookings** features end-to-end across both the Django REST API and React frontend.
+* Designed REST endpoints (`/api/v1/favorites/`, `/api/v1/bookings/`) and React views allowing guests to save listings, track reservations, and cancel upcoming bookings.
+* Collaborated with teammates via feature branches, pull request reviews, and GitHub issues.

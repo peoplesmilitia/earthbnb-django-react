@@ -8,16 +8,6 @@
 
 ### Part 1: Backend Setup, Configuration, and Authentication
 
-# AI Usage - Aviral Singh Chhachhiya
-
-## Tools Used
-
-- Gemini
-
-## Prompts Used
-
-### Part 1: Backend Setup, Configuration, and Authentication
-
 #### 1.1 Project Initialization
 
 - "just cloned the django repo on windows, how do i set up the venv, install everything, and run migrations?"
