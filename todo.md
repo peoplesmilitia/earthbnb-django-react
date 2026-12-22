@@ -1,4 +1,4 @@
-# Assignment 4 - EarthBnB Todo
+# EarthBnB Feature Checklist
 
 Legend: [x] Done · [ ] Not done
 
@@ -81,44 +81,4 @@ Legend: [x] Done · [ ] Not done
 
 ### Contexts (`src/contexts/`)
 - [x] `PropertySearchFiltersContext.jsx` - search, min_price, max_price, property_type, check_in_date, check_out_date, guests, page
-- [x] `AuthContext.jsx` - user (id, username, role), token, accessToken; login/logout/refresh mutations; localStorage persistence (5 keys: access, refresh, user_id, username, role); calls `fetchMe` post-login to get role; registers `setAuthCallbacks` for the apiClient
-- [x] `NotificationContext.jsx` - message, type, isOpen; auto-dismiss toast (3500ms) rendered inside provider
-
-### Components
-- [x] `layout/Navbar.jsx` - EarthBnB logo; Sign In button or user avatar with logout dropdown; "My Host Profile" link visible only to authenticated hosts
-- [x] `layout/DrawerLayout.jsx` - collapsible sidebar layout, mobile friendly
-- [x] `auth/ProtectedRoute.jsx` - redirects unauthenticated users to `/login`; optional `requiredRole` prop shows "Unauthorized" card for wrong-role users
-- [x] `forms/SearchPropertiesForm.jsx` - location, check-in, check-out, guests; wired to `usePropertySearchFilters`
-- [x] `forms/filters/PropertyPriceFilter.jsx` - dual-handle range slider (0-10000, step 50); wired to context
-- [x] `forms/filters/PropertyTypeFilter.jsx` - select input; wired to context
-- [x] `forms/BookingForm.jsx` - pre-populated from search filters; submits via `useCreateBooking`; inline success/error states + toast notification
-- [x] `forms/AddListingForm.jsx` - full create-listing form (title, description, property type, address, city, state, postal code, country, bedrooms, bathrooms, max guests, price per night, status); uses `submitCreateProperty` from `useProperties`; loading spinner on submit button; inline error alert
-- [x] `property/PropertyCard.jsx` - photo, title, rating, location, price, type, bedrooms, bathrooms, View button
-- [x] `property/SearchResults.jsx` - fetches via `useProperties`; loading/error states; list of `PropertyCard`; renders `SearchResultsPagination`
-- [x] `property/SearchResultsPagination.jsx` - Previous/Next; updates page in context; Previous disabled on page 1
-- [x] `host/HostStatsCard.jsx` - single stat display (title, value, description) with green color scheme
-- [x] `host/HostStatsSection.jsx` - owns `useHostStats` call; renders three `HostStatsCard` components; handles loading spinner and error alert internally
-- [x] `host/HostPropertyTable.jsx` - table of host's properties (name, location, price/night, guests, bedrooms, bathrooms, manage status); loading/error states via props; empty state row; uses `PropertyStatusDropdown`
-- [x] `host/PropertyStatusDropdown.jsx` - inline status badge that opens a DaisyUI dropdown to change property status via PATCH; shows spinner while mutation is in flight; invalidates `['host-properties']` cache on success
-
-### Pages
-- [x] `HomePage.jsx` - `DrawerLayout` with filters in sidebar, `SearchPropertiesForm` + `SearchResults` in main
-- [x] `LoginPage.jsx` - username/password form; `useAuth` login mutation; redirects to `location.state.from` on success
-- [x] `PropertyDetailsPage.jsx` - fetches property via `usePropertyDetails`; displays title, location, type, beds, baths, rating, host, description, amenities; `BookingForm` alongside; loading/error states
-- [x] `HostDetailsPage.jsx` - `DrawerLayout` with Listings sidebar (All/Published/Draft/Paused/Archived tabs that filter table by status and reset page; All tab passes no status filter to return all properties); host avatar and name with "Add New Listing" button; `HostStatsSection`; `HostPropertyTable` with Previous/Next pagination using filters context page
-- [x] `AddListingPage.jsx` - host-only protected route; uses `AddListingForm`; success/error toasts via `useNotification`
-
-### Routing
-- [x] `/` - `HomePage`
-- [x] `/login` - `LoginPage`
-- [x] `/properties/:id` - `PropertyDetailsPage` (protected)
-- [x] `/hosts/:id` - `HostDetailsPage` (protected)
-- [x] `/listings/add` - `AddListingPage` (protected, host role only)
-
----
-
-## Documentation & Code Quality
-
-- [x] `DOCUMENTATION.md` - instructions for running the backend (venv, pip install, migrate, runserver) and frontend (npm install, npm run dev); environment variables (`VITE_API_URL`)
-- [x] Backend test coverage report - run `coverage run manage.py test` and ensure 80% or higher coverage
-- [x] Frontend tests - Vitest + React Testing Library setup; tests for key components and hooks
+- [x] `AuthContext.jsx` - user (id, username, role), token, accessToken; login/logout/refresh mutations; localStorage persistence (5 keys: access, refresh, user_id, username, role); calls
