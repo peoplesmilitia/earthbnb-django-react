@@ -1,11 +1,19 @@
 # EarthBnB
 
-A full-stack property rental platform inspired by Airbnb, built with a Django REST Framework backend and a React frontend.
+A full-stack property rental platform inspired by Airbnb, built collaboratively by a team of three using a Django REST Framework backend and a React frontend.
 
 ## Overview
 * **Backend:** Django, Django REST Framework, Simple JWT, `django-filter`, `django-cors-headers`
 * **Frontend:** React, Vite, React Router, TanStack Query (React Query), DaisyUI
 * **Testing:** Django test suite (backend) and Vitest + React Testing Library (frontend)
+
+## Team
+Built collaboratively by:
+* **Aviral Chhachhiya**
+* **Esam Abe**
+* **Robert Kelly**
+
+We used feature branches, pull requests with peer code reviews, GitHub Issues, and a shared project board to coordinate backend and frontend development.
 
 ## Key Features
 * **Authentication & Roles:** Custom user model (`guest`, `host`, `admin`), registration, login, JWT access/refresh token rotation, and protected routes
