@@ -33,8 +33,6 @@ const EMPTY_FORM = {
   bathrooms: '',
   max_guests: '',
   price_per_night: '',
-  latitude: '',
-  longitude: '',
   status: 'draft',
 }
 
@@ -55,34 +53,63 @@ function toPayload(form) {
   )
 }
 
-function toCoordinate(value) {
-  return value === '' ? null : value
+async function geocodeAddress({ address, city, state, postal_code, country }) {
+  const query = [address, city, state, postal_code, country]
+    .filter(Boolean)
+    .join(', ')
+
+  if (!query) {
+    return { latitude: null, longitude: null }
+  }
+
+  try {
+    const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`
+    const response = await fetch(url)
+    if (!response.ok) return { latitude: null, longitude: null }
+    const results = await response.json()
+    if (!Array.isArray(results) || results.length === 0) {
+      return { latitude: null, longitude: null }
+    }
+    return {
+      latitude: Number(results[0].lat).toFixed(6),
+      longitude: Number(results[0].lon).toFixed(6),
+    }
+  } catch {
+    return { latitude: null, longitude: null }
+  }
 }
 
 function PropertyForm({ initialValues, onSubmit, isPending = false, error = null, submitLabel = 'Save' }) {
   const [form, setForm] = useState(() => buildInitialForm(initialValues))
+  const [isGeocoding, setIsGeocoding] = useState(false)
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value })
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
+    setIsGeocoding(true)
+    const { latitude, longitude } = await geocodeAddress(form)
+    setIsGeocoding(false)
+
     onSubmit({
       ...toPayload(form),
       bedrooms: Number(form.bedrooms),
       bathrooms: Number(form.bathrooms),
       max_guests: Number(form.max_guests),
-      latitude: toCoordinate(form.latitude),
-      longitude: toCoordinate(form.longitude),
+      latitude: latitude ?? initialValues?.latitude ?? null,
+      longitude: longitude ?? initialValues?.longitude ?? null,
     })
   }
 
   function textField(name, label, { type = 'text', step, min, max, required = true } = {}) {
     return (
       <div className="form-control">
-        <label className="label" htmlFor={`listing-${name}`}>
-          <span className="label-text">{label}</span>
+        <label className="label py-1" htmlFor={`listing-${name}`}>
+          <span className="label-text text-xs font-medium text-base-content/70">
+            {label}
+          </span>
         </label>
         <input
           id={`listing-${name}`}
@@ -91,7 +118,7 @@ function PropertyForm({ initialValues, onSubmit, isPending = false, error = null
           step={step}
           min={min}
           max={max}
-          className="input input-bordered w-full"
+          className="input input-bordered h-11 w-full text-sm focus:outline-none focus:border-green-600"
           value={form[name]}
           onChange={handleChange}
           required={required}
@@ -100,10 +127,12 @@ function PropertyForm({ initialValues, onSubmit, isPending = false, error = null
     )
   }
 
+  const busy = isPending || isGeocoding
+
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       {error && (
-        <div role="alert" className="alert alert-error">
+        <div role="alert" className="alert alert-error text-sm">
           <span>{error.message}</span>
         </div>
       )}
@@ -111,13 +140,15 @@ function PropertyForm({ initialValues, onSubmit, isPending = false, error = null
       {textField('name', 'Title')}
 
       <div className="form-control">
-        <label className="label" htmlFor="listing-description">
-          <span className="label-text">Description</span>
+        <label className="label py-1" htmlFor="listing-description">
+          <span className="label-text text-xs font-medium text-base-content/70">
+            Description
+          </span>
         </label>
         <textarea
           id="listing-description"
           name="description"
-          className="textarea textarea-bordered w-full"
+          className="textarea textarea-bordered w-full text-sm focus:outline-none focus:border-green-600"
           rows={4}
           value={form.description}
           onChange={handleChange}
@@ -126,13 +157,15 @@ function PropertyForm({ initialValues, onSubmit, isPending = false, error = null
       </div>
 
       <div className="form-control">
-        <label className="label" htmlFor="listing-property_type">
-          <span className="label-text">Property type</span>
+        <label className="label py-1" htmlFor="listing-property_type">
+          <span className="label-text text-xs font-medium text-base-content/70">
+            Property type
+          </span>
         </label>
         <select
           id="listing-property_type"
           name="property_type"
-          className="select select-bordered w-full"
+          className="select select-bordered h-11 min-h-0 w-full text-sm focus:outline-none focus:border-green-600"
           value={form.property_type}
           onChange={handleChange}
         >
@@ -153,11 +186,6 @@ function PropertyForm({ initialValues, onSubmit, isPending = false, error = null
         {textField('country', 'Country')}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {textField('latitude', 'Latitude (optional)', { type: 'number', step: '0.000001', min: '-90', max: '90', required: false })}
-        {textField('longitude', 'Longitude (optional)', { type: 'number', step: '0.000001', min: '-180', max: '180', required: false })}
-      </div>
-
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {textField('bedrooms', 'Bedrooms', { type: 'number', step: '1', min: '0' })}
         {textField('bathrooms', 'Bathrooms', { type: 'number', step: '1', min: '0' })}
@@ -167,13 +195,15 @@ function PropertyForm({ initialValues, onSubmit, isPending = false, error = null
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {textField('price_per_night', 'Price per night', { type: 'number', step: '0.01', min: '0.01' })}
         <div className="form-control">
-          <label className="label" htmlFor="listing-status">
-            <span className="label-text">Status</span>
+          <label className="label py-1" htmlFor="listing-status">
+            <span className="label-text text-xs font-medium text-base-content/70">
+              Status
+            </span>
           </label>
           <select
             id="listing-status"
             name="status"
-            className="select select-bordered w-full"
+            className="select select-bordered h-11 min-h-0 w-full text-sm focus:outline-none focus:border-green-600"
             value={form.status}
             onChange={handleChange}
           >
@@ -186,8 +216,12 @@ function PropertyForm({ initialValues, onSubmit, isPending = false, error = null
         </div>
       </div>
 
-      <button type="submit" className="btn bg-green-600 hover:bg-green-700 text-white border-none disabled:opacity-50 disabled:cursor-not-allowed mt-2" disabled={isPending}>
-        {isPending ? <span className="loading loading-spinner loading-sm" /> : submitLabel}
+      <button
+        type="submit"
+        className="btn h-11 min-h-0 bg-green-600 hover:bg-green-700 text-white border-none rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed mt-2"
+        disabled={busy}
+      >
+        {busy ? <span className="loading loading-spinner loading-sm" /> : submitLabel}
       </button>
     </form>
   )

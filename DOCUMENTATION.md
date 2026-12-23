@@ -8,6 +8,14 @@ EarthBnB is a full-stack property rental and booking web application built with 
 - **Frontend:** React 19, Vite 7, React Router 7, TanStack Query 5, Leaflet / React Leaflet, Tailwind CSS 4, DaisyUI 5
 - **Testing & Linting:** Django `TestCase` / `APITestCase`, `coverage`, `flake8`, Vitest, React Testing Library, ESLint
 
+## Implemented Challenges
+
+- **User Registration:** Full sign-up flow supporting both `guest` and `host` roles with JWT authentication.
+- **Interactive Map View:** Leaflet / React Leaflet map displaying properties by coordinates, with automatic address geocoding on the host listing form via OpenStreetMap Nominatim.
+- **My Bookings:** Dedicated guest view to track upcoming and past reservations and cancel eligible bookings.
+- **Edit Listing:** Host workflow to update existing property details, status, and pricing.
+- **Favorites / Wishlist:** End-to-end saved listings feature allowing guests to bookmark and manage favorite properties.
+
 ## Backend Setup
 
 Make sure Python 3.11+ is installed on your machine.
@@ -31,11 +39,7 @@ python -m venv venv
 pip install -r requirements.txt
 ```
 
-4. Environment variables (optional for local development). `settings.py` reads `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS` and `CORS_ALLOWED_ORIGINS` from the environment and has working local defaults. `.env.example` lists them. The backend does not load a `.env` file automatically, so set any overrides in your terminal before starting the server:
-
-```powershell
-$env:CORS_ALLOWED_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173"
-```
+4. Environment variables are optional for local development. `settings.py` provides working local defaults for `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, and `CORS_ALLOWED_ORIGINS`. Reference `.env.example` if you need to customize them.
 
 5. Run database migrations:
 
@@ -62,7 +66,7 @@ python manage.py load_properties ..\data\properties.csv --host host1
 python manage.py load_bookings ..\data\bookings.csv --guest guest1
 ```
 
-Without `--host`, `load_properties` assigns the properties to the first superuser. Running either command again skips rows that already exist. `load_properties` also reads the `latitude` and `longitude` columns: new properties get them on creation, and running it again fills in coordinates for existing properties that have none, without overwriting coordinates that are already set. Properties without coordinates do not appear on the map view, and hosts can add them from the Edit Listing page.
+Without `--host`, `load_properties` assigns the properties to the first superuser. Running either command again skips rows that already exist. `load_properties` also reads the `latitude` and `longitude` columns: new properties get them on creation, and running it again fills in coordinates for existing properties that have none, without overwriting coordinates that are already set. Properties without coordinates do not appear on the map view, and hosts can add or update them from the Edit Listing page.
 
 8. Start the development server:
 
@@ -159,16 +163,12 @@ All API endpoints are prefixed with `/api/v1/`. Protected endpoints require an `
 
 ### Backend Tests & Coverage
 
+Coverage configuration is defined in `booking_project_backend/.coveragerc`.
+
 ```powershell
 cd booking_project_backend
-python manage.py test
-```
-
-To run tests with a coverage report and check PEP 8 style:
-
-```powershell
-coverage run --source='.' --omit='*/migrations/*,*/tests/*,manage.py,*/admin.py,*/apps.py,*/asgi.py,*/wsgi.py' manage.py test
-coverage report -m
+python -m coverage run manage.py test
+python -m coverage report
 flake8 . --exclude=venv,.venv,migrations,load_bookings.py,load_properties.py --max-line-length=120
 ```
 
@@ -179,7 +179,10 @@ cd booking_project_frontend
 npm test
 npm run lint
 ```
+
 ## My Contributions
-* Built the **Favorites / Wishlist** and **My Bookings** features end-to-end across both the Django REST API and React frontend.
-* Designed REST endpoints (`/api/v1/favorites/`, `/api/v1/bookings/`) and React views allowing guests to save listings, track reservations, and cancel upcoming bookings.
-* Collaborated with teammates via feature branches, pull request reviews, and GitHub issues.
+
+- Built the **Favorites / Wishlist** and **My Bookings** features end-to-end across both the Django REST API and React frontend.
+- Designed REST endpoints (`/api/v1/favorites/`, `/api/v1/bookings/`) and React views allowing guests to save listings, track reservations, and cancel upcoming bookings.
+- Polished the UI/UX (`Navbar`, home page search filters) and replaced manual latitude/longitude inputs with automatic address geocoding on the host listing form.
+- Collaborated with teammates via feature branches, pull request reviews, and GitHub issues.
