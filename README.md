@@ -11,6 +11,13 @@ Browse available properties with price-range and property-type filters, location
   <img src="screenshots/Home_Search.png" alt="EarthBnB Home and Search" width="800" />
 </p>
 
+### Interactive Map View
+Browse listed properties geographically with Leaflet and OpenStreetMap pins synced to search filters, pagination, and the List/Map toggle.
+
+<p align="center">
+  <img src="screenshots/Map_View.png" alt="EarthBnB Interactive Map View" width="800" />
+</p>
+
 ### Listing Detail & Booking
 View full property details, host info, and amenities alongside a live reservation panel with check-in/check-out dates, guest count, and total pricing.
 
