@@ -29,7 +29,7 @@ Track upcoming, past, and cancelled reservations with status badges, stay dates,
 View and manage saved properties for quick access later.
 
 <p align="center">
-  <img src="screenshots/Favorites.png" alt="EarthBnB Favorites" width="800" />
+  <img src="screenshots/Favourites.png" alt="EarthBnB Favorites" width="800" />
 </p>
 
 ### Host Dashboard
@@ -43,14 +43,14 @@ Manage listings across status tabs (`All`, `Published`, `Draft`, `Paused`, `Arch
 Authenticate with JWT-based sessions and role-aware navigation.
 
 <p align="center">
-  <img src="screenshots/login.png" alt="EarthBnB Login" width="800" />
+  <img src="screenshots/Sign_In.png" alt="EarthBnB Sign In" width="800" />
 </p>
 
 ### Register
 Create a new account and choose an account role (`Guest` or `Host`) during signup.
 
 <p align="center">
-  <img src="screenshots/register.png" alt="EarthBnB Register" width="800" />
+  <img src="screenshots/Register.png" alt="EarthBnB Register" width="800" />
 </p>
 
 ## Overview
