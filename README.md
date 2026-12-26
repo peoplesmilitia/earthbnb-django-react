@@ -2,6 +2,12 @@
 
 A full-stack property rental platform inspired by Airbnb, built collaboratively by a team of three using a Django REST Framework backend and a React frontend.
 
+## Demo
+
+<p align="center">
+  <img src="screenshots/earthbnb.gif" alt="EarthBnB Demo" width="800" />
+</p>
+
 ## Screenshots
 
 ### Home & Search
@@ -86,10 +92,64 @@ earthbnb-django-react/
 ├── booking_project_backend/   # Django REST Framework API & tests
 ├── booking_project_frontend/  # React + Vite frontend & Vitest tests
 ├── data/                      # Sample CSV data loaders
-├── screenshots/               # App preview images used in this README
+├── screenshots/               # App preview images and demo GIF used in this README
 ├── DOCUMENTATION.md           # Full setup, API, and testing guide
 └── README.md
 ```
 
 ## Getting Started
-See [DOCUMENTATION.md](DOCUMENTATION.md) for full environment setup, CSV data loading (`load_properties`, `load_bookings`), API endpoint reference, and instructions for running the backend, frontend, and test suites.
+
+### Prerequisites
+- Python 3.10+
+- Node.js 18+ and npm
+- Git
+
+### 1. Clone the Repository
+```bash
+git clone [https://github.com/peoplesmilitia/earthbnb-django-react.git](https://github.com/peoplesmilitia/earthbnb-django-react.git)
+cd earthbnb-django-react
+```
+
+### 2. Backend Setup (Django REST Framework)
+```bash
+cd booking_project_backend
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+python manage.py migrate
+```
+*(On macOS/Linux, activate the virtual environment with `source venv/bin/activate`.)*
+
+Load sample CSV data (optional):
+```bash
+python manage.py load_properties
+python manage.py load_bookings
+```
+
+Start the backend server:
+```bash
+python manage.py runserver
+```
+
+### 3. Frontend Setup (React + Vite)
+Open a new terminal in the project root:
+```bash
+cd booking_project_frontend
+npm install
+npm run dev
+```
+
+### 4. Running Tests
+Backend test suite:
+```bash
+cd booking_project_backend
+python manage.py test
+```
+
+Frontend test suite:
+```bash
+cd booking_project_frontend
+npm test
+```
+
+For full API endpoint details and additional configuration notes, see [DOCUMENTATION.md](DOCUMENTATION.md).
